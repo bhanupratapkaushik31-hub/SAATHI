@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --saarthi-font-scale: 1rem;
+}
+
+@layer base {
+  html {
+    font-size: var(--saarthi-font-scale);
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased selection:bg-teal-700 selection:text-white;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Keyboard accessible focus rings */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+  }
+}
+
+/* High Contrast Mode (WCAG AAA) */
+.high-contrast {
+  color-scheme: dark;
+}
+.high-contrast body,
+.high-contrast {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+.high-contrast .bg-white,
+.high-contrast .bg-slate-50,
+.high-contrast .bg-slate-100,
+.high-contrast .bg-slate-200 {
+  background-color: #0b0f19 !important;
+  color: #ffffff !important;
+  border-color: #facc15 !important;
+}
+.high-contrast .border,
+.high-contrast .border-slate-200,
+.high-contrast .border-slate-300,
+.high-contrast .border-slate-700 {
+  border-color: #facc15 !important;
+  border-width: 2px !important;
+}
+.high-contrast text,
+.high-contrast p,
+.high-contrast span,
+.high-contrast h1,
+.high-contrast h2,
+.high-contrast h3,
+.high-contrast h4,
+.high-contrast label {
+  color: #ffffff !important;
+}
+.high-contrast .text-slate-400,
+.high-contrast .text-slate-500,
+.high-contrast .text-slate-600 {
+  color: #fef08a !important;
+}
+.high-contrast button {
+  border: 2px solid #facc15 !important;
+}
+
+/* Dyslexia-Friendly Mode */
+.dyslexia-font {
+  font-family: 'Comic Sans MS', 'Trebuchet MS', 'Arial', sans-serif !important;
+  letter-spacing: 0.08em !important;
+  word-spacing: 0.16em !important;
+  line-height: 1.8 !important;
+}
+.dyslexia-font p,
+.dyslexia-font span,
+.dyslexia-font button,
+.dyslexia-font input {
+  letter-spacing: 0.06em !important;
+  line-height: 1.7 !important;
+}
+
+/* Reduced Motion Mode */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Custom Scrollbar for dashboards */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

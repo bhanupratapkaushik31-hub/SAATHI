@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: saarthi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: saarthi_db
+      POSTGRES_USER: saarthi_user
+      POSTGRES_PASSWORD: saarthi_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saarthi_user -d saarthi_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: saarthi-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: saarthi-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - DATABASE_URL=postgresql://saarthi_user:saarthi_password@postgres:5432/saarthi_db
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET=saarthi_sih_2024_secure_jwt_secret_key_prod_fallback
+      - AI_MOCK_MODE=true
+      - LLM_PROVIDER=mock
+      - ASR_PROVIDER=mock
+      - TTS_PROVIDER=mock
+      - LANGUAGE_DETECTION_PROVIDER=mock
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://frontend:80
+      # Part 8: Integration adapter mode (demo = synthetic data, no live APIs)
+      - INTEGRATION_MODE=demo
+      - DEMO_RESET_ENABLED=true
+      # Leave adapter API keys blank unless connecting live government APIs:
+      - NHAA_API_URL=
+      - NHAA_API_KEY=
+      - IDENTITY_API_URL=
+      - IDENTITY_API_KEY=
+      - LEGAL_API_URL=
+      - LEGAL_API_KEY=
+      - PROTECTION_API_URL=
+      - PROTECTION_API_KEY=
+      - TELE_MANAS_API_URL=
+      - TELE_MANAS_API_KEY=
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - backend_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: saarthi-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_uploads:
