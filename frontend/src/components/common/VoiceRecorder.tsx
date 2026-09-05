@@ -3,7 +3,7 @@ import { voiceService } from '../../services/voiceService';
 import type { VoiceTranscriptionResult } from '../../services/voiceService';
 import {
   Mic, Square, RotateCcw, Play, Pause,
-  CheckCircle2, AlertCircle, Loader2, Volume2
+  CheckCircle2, AlertCircle, Loader2, Volume2, Heart
 } from 'lucide-react';
 import { Button } from './Button';
 
@@ -380,6 +380,47 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
               </div>
             )}
           </div>
+
+          {/* Emotion Analysis Box */}
+          {transcriptionResult.emotion_analysis && (
+            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-indigo-700 flex items-center gap-1.5">
+                  <Heart className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Detected Emotion:</span>
+                </span>
+                <span className="text-[11px] font-mono px-2 py-0.5 bg-white border rounded text-indigo-700">
+                  {(transcriptionResult.emotion_analysis.confidence * 100).toFixed(0)}% confidence
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                  {transcriptionResult.emotion_analysis.primary_emotion}
+                </span>
+                {transcriptionResult.emotion_analysis.secondary_emotion && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-indigo-200">
+                    {transcriptionResult.emotion_analysis.secondary_emotion}
+                  </span>
+                )}
+              </div>
+              {transcriptionResult.emotion_analysis.emotion_scores && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {Object.entries(transcriptionResult.emotion_analysis.emotion_scores)
+                    .filter(([, score]) => score > 0)
+                    .sort(([, a], [, b]) => b - a)
+                    .slice(0, 5)
+                    .map(([emotion, score]) => (
+                      <span key={emotion} className="text-[10px] font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-100">
+                        {emotion}: {(score * 100).toFixed(0)}%
+                      </span>
+                    ))}
+                </div>
+              )}
+              <p className="text-[10px] text-indigo-600 pt-1">
+                Non-diagnostic behavioral signal only.
+              </p>
+            </div>
+          )}
 
           {/* Assistant Voice Response */}
           {transcriptionResult.assistant_response && (

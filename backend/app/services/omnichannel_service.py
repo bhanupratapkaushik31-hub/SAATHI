@@ -31,9 +31,18 @@ class OmnichannelService:
 
     def generate_case_id(self, db: Session) -> str:
         """Generates statutory SAATHI Case ID format: SAATHI-IND-2026-XXXXXXX"""
-        count = db.query(Case).count() + 1042
         year = datetime.datetime.utcnow().year
-        return f"SAATHI-IND-{year}-{count:07d}"
+        prefix = f"SAATHI-IND-{year}-"
+        existing = db.query(Case).filter(Case.case_id.like(f"{prefix}%")).order_by(Case.case_id.desc()).first()
+        if existing and existing.case_id:
+            try:
+                last_num = int(existing.case_id.split("-")[-1])
+            except ValueError:
+                last_num = 0
+        else:
+            last_num = 0
+        next_num = last_num + 1
+        return f"{prefix}{next_num:07d}"
 
     def resolve_case(self, db: Session, case_id: Optional[int] = None, case_reference: Optional[str] = None, phone: Optional[str] = None) -> Optional[Case]:
         if case_id:

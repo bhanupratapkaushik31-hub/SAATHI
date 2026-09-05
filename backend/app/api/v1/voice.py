@@ -1,6 +1,6 @@
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.schemas import (
@@ -12,7 +12,7 @@ from app.services.provider_abstraction import (
     get_asr_provider, get_tts_provider, AudioQualityValidator
 )
 from app.services.ai.factory import (
-    get_stt_provider, get_speech_feature_provider, get_llm_provider, get_language_provider
+    get_stt_provider, get_speech_feature_provider, get_llm_provider, get_language_provider, get_emotion_classifier_provider
 )
 from app.core.config import settings
 
@@ -32,12 +32,23 @@ class VoiceFeaturesDetail(BaseModel):
     energy_variability: float
     zero_crossing_rate: float
 
+class EmotionAnalysisResult(BaseModel):
+    primary_emotion: str
+    secondary_emotion: Optional[str] = None
+    emotion_scores: Dict[str, float] = Field(default_factory=dict)
+    confidence: float = 0.0
+    disclaimer: str = (
+        "Emotion labels are inferred as non-diagnostic behavioral signals from text and acoustic features. "
+        "They do not constitute psychiatric or medical diagnoses."
+    )
+
 class VoiceAnalyzeResponse(BaseModel):
     transcript: str
     language: str
     voice_features: VoiceFeaturesDetail
     voice_distress_score: int
     confidence: float
+    emotions: EmotionAnalysisResult
     svi: int
     risk_level: str
     risk_factors: List[str]
@@ -173,6 +184,18 @@ def analyze_voice(payload: VoiceAnalyzeRequest):
     if not risk_factors:
         risk_factors.append("Steady speech parameters disclosed")
 
+    # Emotion classification from text + acoustic proxies
+    emotion_provider = get_emotion_classifier_provider()
+    emotion_result = emotion_provider.classify(
+        transcript_text=payload.transcript_text,
+        acoustic_features={
+            "pitch_variance": features.pitch_statistics.get("variance", 0.0),
+            "energy": features.energy,
+            "pause_ratio": features.pause_ratio,
+            "speech_rate_wpm": features.speech_rate_wpm,
+        }
+    )
+
     return VoiceAnalyzeResponse(
         transcript=payload.transcript_text,
         language=payload.language,
@@ -187,6 +210,12 @@ def analyze_voice(payload: VoiceAnalyzeRequest):
         ),
         voice_distress_score=voice_distress_score,
         confidence=0.92,
+        emotions=EmotionAnalysisResult(
+            primary_emotion=emotion_result["primary_emotion"],
+            secondary_emotion=emotion_result.get("secondary_emotion"),
+            emotion_scores=emotion_result.get("emotion_scores", {}),
+            confidence=emotion_result.get("confidence", 0.85)
+        ),
         svi=svi,
         risk_level=risk_level,
         risk_factors=risk_factors,

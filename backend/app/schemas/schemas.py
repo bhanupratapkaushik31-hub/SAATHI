@@ -286,6 +286,7 @@ class VoiceUploadResponse(BaseModel):
     language: str = "hi"
     detected_indicators: List[str] = []
     speech_features: Optional[SpeechFeatures] = None
+    emotion_analysis: Optional[Dict[str, Any]] = None
     ai_response: Optional[str] = None
     requires_human_review: bool = False
     message: str = "Audio uploaded and processed successfully."

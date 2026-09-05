@@ -7,18 +7,21 @@ from app.services.ai.interfaces import (
     TextToSpeechProvider,
     LanguageDetectionProvider,
     SafetyClassifier,
-    EmotionFeatureProvider
+    EmotionFeatureProvider,
+    EmotionClassifierProvider
 )
 from app.services.ai.mock_providers import MockSTTProvider, MockTTSProvider, MockLLMProvider
 from app.services.ai.local_providers import (
     LocalRuleLLMProvider,
     LocalLanguageProvider,
     LocalSafetyClassifier,
-    LocalSpeechFeatureExtractor
+    LocalSpeechFeatureExtractor,
+    LocalEmotionClassifier
 )
 from app.services.ai.external_providers import (
     ConfigurableExternalLLMProvider,
-    ConfigurableExternalSTTProvider
+    ConfigurableExternalSTTProvider,
+    HuggingFaceEmotionClassifier
 )
 from app.services.ai.tts_provider import OpenAITTSProvider
 from app.services.ai.whisper_provider import WhisperSTTProvider
@@ -30,6 +33,7 @@ _tts_instance = None
 _lang_instance = None
 _safety_instance = None
 _emotion_instance = None
+_emotion_classifier_instance = None
 
 def get_llm_provider() -> LLMProvider:
     global _llm_instance
@@ -84,6 +88,15 @@ def get_speech_feature_provider() -> EmotionFeatureProvider:
     if _emotion_instance is None:
         _emotion_instance = LocalSpeechFeatureExtractor()
     return _emotion_instance
+
+def get_emotion_classifier_provider() -> EmotionClassifierProvider:
+    global _emotion_classifier_instance
+    if _emotion_classifier_instance is None:
+        if settings.HUGGINGFACE_EMOTION_ENABLED and settings.EXTERNAL_AI_ENABLED:
+            _emotion_classifier_instance = HuggingFaceEmotionClassifier()
+        else:
+            _emotion_classifier_instance = LocalEmotionClassifier()
+    return _emotion_classifier_instance
 
 def get_ai_status() -> Dict[str, Any]:
     stt = get_stt_provider()

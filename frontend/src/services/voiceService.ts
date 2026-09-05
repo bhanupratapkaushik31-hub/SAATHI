@@ -7,6 +7,13 @@ export interface VoiceTranscriptionResult {
   speech_rate_wpm?: number;
   pause_ratio?: number;
   sentiment_indicators?: string[];
+  emotion_analysis?: {
+    primary_emotion: string;
+    secondary_emotion?: string;
+    emotion_scores?: Record<string, number>;
+    confidence: number;
+    disclaimer: string;
+  };
   assistant_response?: string;
   is_mock: boolean;
 }
@@ -25,6 +32,13 @@ export interface VoiceAnalysisResult {
   };
   voice_distress_score: number;
   confidence: number;
+  emotions: {
+    primary_emotion: string;
+    secondary_emotion?: string;
+    emotion_scores?: Record<string, number>;
+    confidence: number;
+    disclaimer: string;
+  };
   svi: number;
   risk_level: string;
   risk_factors: string[];
@@ -135,6 +149,22 @@ export const voiceService = {
         },
         voice_distress_score: 68,
         confidence: 0.92,
+        emotions: {
+          primary_emotion: 'anxiety',
+          secondary_emotion: 'fear',
+          emotion_scores: {
+            fear: 0.85,
+            anxiety: 0.72,
+            sadness: 0.45,
+            anger: 0.20,
+            hopelessness: 0.35,
+            loneliness: 0.30,
+            shame: 0.15,
+            relief: 0.05
+          },
+          confidence: 0.88,
+          disclaimer: 'Emotion labels are inferred as non-diagnostic behavioral signals from text and acoustic features. They do not constitute psychiatric or medical diagnoses.'
+        },
         svi: 72,
         risk_level: 'HIGH',
         risk_factors: [
@@ -166,6 +196,22 @@ export const voiceService = {
       speech_rate_wpm: 108,
       pause_ratio: 0.28,
       sentiment_indicators: ['Fear of retaliation', 'Heightened vigilance', 'Distress'],
+      emotion_analysis: {
+        primary_emotion: 'fear',
+        secondary_emotion: 'anxiety',
+        emotion_scores: {
+          fear: 0.90,
+          anxiety: 0.75,
+          sadness: 0.40,
+          anger: 0.25,
+          hopelessness: 0.30,
+          loneliness: 0.20,
+          shame: 0.10,
+          relief: 0.05
+        },
+        confidence: 0.92,
+        disclaimer: 'Emotion labels are inferred as non-diagnostic behavioral signals from text and acoustic features. They do not constitute psychiatric or medical diagnoses.'
+      },
       assistant_response: languageHint === 'hi'
         ? 'आपकी बात दर्ज कर ली गई है। आपकी सुरक्षा सुनिश्चित करने के लिए निकटतम सुरक्षा अधिकारी और परामर्शदाता को सूचित किया जा रहा है।'
         : 'Your statement has been recorded. The duty counsellor and protection officer have been alerted to review your safety.',
@@ -190,6 +236,7 @@ export const voiceService = {
           speech_rate_wpm: res.speech_features?.speech_rate_wpm || 108,
           pause_ratio: res.speech_features?.pause_ratio || 0.28,
           sentiment_indicators: res.detected_indicators || [],
+          emotion_analysis: res.emotion_analysis || fallbackTranscription.emotion_analysis,
           assistant_response: res.ai_response || fallbackTranscription.assistant_response,
           is_mock: false
         };

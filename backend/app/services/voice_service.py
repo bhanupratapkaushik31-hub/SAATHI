@@ -11,7 +11,8 @@ from app.core.config import settings
 from app.services.ai.factory import (
     get_stt_provider,
     get_speech_feature_provider,
-    get_language_provider
+    get_language_provider,
+    get_emotion_classifier_provider
 )
 from app.services.conversation_manager import conversation_manager
 
@@ -122,6 +123,18 @@ class VoiceService:
             transcript_text=transcript
         )
 
+        # Step 3.5: Emotion Classification from Transcript + Acoustic Proxies
+        emotion_provider = get_emotion_classifier_provider()
+        emotion_result = emotion_provider.classify(
+            transcript_text=transcript,
+            acoustic_features={
+                "pitch_variance": speech_features.pitch_statistics.get("variance", 0.0),
+                "energy": speech_features.energy,
+                "pause_ratio": speech_features.pause_ratio,
+                "speech_rate_wpm": speech_features.speech_rate_wpm,
+            }
+        )
+
         # Step 4: Voice + Chat Consistency: Process via Shared Conversation Engine
         chat_input = ChatMessageInput(
             case_id=case_id,
@@ -144,7 +157,8 @@ class VoiceService:
             "pause_ratio": speech_features.pause_ratio,
             "detected_language": detected_info.get("language_name", "Hindi"),
             "is_code_switched": detected_info.get("is_code_switched", False),
-            "requires_human_review": chat_output.requires_human_review
+            "requires_human_review": chat_output.requires_human_review,
+            "emotion_analysis": emotion_result
         }
         db.commit()
         db.refresh(voice_session)
@@ -159,6 +173,7 @@ class VoiceService:
             language=voice_session.language,
             detected_indicators=chat_output.risk_flags,
             speech_features=speech_features,
+            emotion_analysis=emotion_result,
             ai_response=chat_output.response,
             requires_human_review=chat_output.requires_human_review,
             message="Audio successfully transcribed and processed through conversational intelligence layer."

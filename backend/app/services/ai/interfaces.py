@@ -104,3 +104,22 @@ class EmotionFeatureProvider(ABC):
     ) -> SpeechFeatures:
         """Extracts numerical acoustic features."""
         pass
+
+
+class EmotionClassifierProvider(ABC):
+    """
+    Lightweight emotion inference provider.
+    Combines lexical text cues with acoustic proxies to produce coarse emotion labels.
+    Strictly non-diagnostic and intended as a supporting signal only.
+    """
+    @abstractmethod
+    def classify(
+        self,
+        transcript_text: str,
+        acoustic_features: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """
+        Returns dict with:
+          primary_emotion, secondary_emotion, emotion_scores, confidence
+        """
+        pass

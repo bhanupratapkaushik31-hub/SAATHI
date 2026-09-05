@@ -76,6 +76,10 @@ class Settings(BaseSettings):
     HUGGINGFACE_STT_MODEL: str = "openai/whisper-large-v3-turbo"
     HUGGINGFACE_TIMEOUT_SECONDS: int = 60
 
+    # HuggingFace Emotion/Sentiment Configuration (RoBERTa-based)
+    HUGGINGFACE_EMOTION_MODEL: str = "cardiffnlp/twitter-roberta-base-sentiment"
+    HUGGINGFACE_EMOTION_ENABLED: bool = False
+
     # Audio Validation & Limits
     AUDIO_MAX_SIZE_BYTES: int = 15728640  # 15 MB
     AUDIO_ALLOWED_MIME_TYPES: List[str] = [

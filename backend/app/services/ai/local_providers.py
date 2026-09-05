@@ -8,7 +8,8 @@ from app.services.ai.interfaces import (
     TextToSpeechProvider,
     LanguageDetectionProvider,
     SafetyClassifier,
-    EmotionFeatureProvider
+    EmotionFeatureProvider,
+    EmotionClassifierProvider
 )
 from app.schemas.schemas import (
     AIConversationResult,
@@ -861,4 +862,129 @@ class LocalRuleLLMProvider(LLMProvider):
             conversation_context={"language": language, "current_stage": domain}
         )
         return result.response
+
+
+class LocalEmotionClassifier(EmotionClassifierProvider):
+    """
+    Lightweight non-diagnostic emotion inference from transcript text and acoustic proxies.
+    Produces coarse emotion labels suitable for supporting behavioral context only.
+    """
+    def __init__(self):
+        self.emotion_lexicon = {
+            "fear": {
+                "en": ["scared", "fear", "afraid", "panic", "terrified", "frightened", "trembling", "shaking"],
+                "hi": ["darr", "dar", "daravna", "ghabrahat", "kaanp raha", "khauf", "dhyan se rehna", "khatra"],
+                "hinglish": ["darr", "fear", "scared", "panic", "afraid"]
+            },
+            "sadness": {
+                "en": ["sad", "cry", "crying", "hurt", "pain", "grief", "lonely", "alone", "hopeless", "nothing left"],
+                "hi": ["dukhi", "rona", "ro rahi", "dard", "takleef", "akela", "koi nahi", "bejaan", "chahta nahi"],
+                "hinglish": ["sad", "dukhi", "cry", "alone", "akela", "pain"]
+            },
+            "anger": {
+                "en": ["angry", "furious", "rage", "hate", "unfair", "injustice"],
+                "hi": ["gussa", "naraz", "bekarar", "anyay", "saza mile", "badla"],
+                "hinglish": ["gussa", "angry", "furious", "unfair", " injustice"]
+            },
+            "anxiety": {
+                "en": ["anxious", "worry", "worried", "stress", "stressed", "restless", "overwhelmed", "nervous"],
+                "hi": ["chinta", "pareshan", "tension", "ghabrana", "bekar", "chain se nahi", "so nahi"],
+                "hinglish": ["anxious", "worry", "pareshan", "tension", "stress"]
+            },
+            "hopelessness": {
+                "en": ["hopeless", "give up", "no way", "nothing left", "end it", "no future", "useless"],
+                "hi": ["koi rasta nahi", "sab bekaar", "chhod do", "jeena nahi", "kuch nahi bacha"],
+                "hinglish": ["hopeless", "give up", "koi rasta nahi", "sab bekaar"]
+            },
+            "loneliness": {
+                "en": ["alone", "isolated", "nobody", "no one", "lonely", "abandoned", "shunned", "ignored"],
+                "hi": ["akela", "koi nahi", "chhoda", "bahishkar", "alag", "tanha"],
+                "hinglish": ["alone", "akela", "nobody", "no one", "lonely"]
+            },
+            "shame": {
+                "en": ["ashamed", "embarrassed", "humiliated", "guilt", "guilty", "blame"],
+                "hi": ["sharm", "saja", "saza", "apradh", "gunehgaar", "khamoshi"],
+                "hinglish": ["ashamed", "sharm", "guilty", "humiliated"]
+            },
+            "relief": {
+                "en": ["relief", "better", "safe now", "thankful", "grateful", "okay now", "happy", "joy", "great", "wonderful", "good", "peaceful", "calm"],
+                "hi": ["rahat", "theek", "surakshit", "dhanyavaad", "shukriya", "khushi", "prasann", "sukh", "shaant"],
+                "hinglish": ["relief", "better", "safe now", "thankful", "happy", "joy", "great", "good"]
+            }
+        }
+
+    def _score_emotions(self, text: str) -> Dict[str, float]:
+        t_lower = (text or "").lower()
+        scores: Dict[str, float] = {emotion: 0.0 for emotion in self.emotion_lexicon}
+
+        for emotion, lang_map in self.emotion_lexicon.items():
+            for _lang, words in lang_map.items():
+                for word in words:
+                    if word in t_lower:
+                        scores[emotion] += 1.0
+
+        max_score = max(scores.values()) if scores else 0.0
+        if max_score > 0:
+            for emotion in scores:
+                scores[emotion] = round(scores[emotion] / max_score, 3)
+        return scores
+
+    def _acoustic_adjustments(self, scores: Dict[str, float], acoustic: Optional[Dict[str, Any]], transcript_text: str = "") -> Dict[str, float]:
+        if not acoustic:
+            return scores
+
+        t_lower = (transcript_text or "").lower()
+        positive_keywords = {
+            "en": ["happy", "joy", "great", "wonderful", "good", "better", "relief", "safe now", "thankful", "grateful", "okay now", "calm", "peaceful"],
+            "hi": ["khushi", "prasann", "sukh", "shaant", "rahat", "theek", "surakshit", "dhanyavaad", "shukriya"],
+            "hinglish": ["happy", "joy", "great", "good", "better", "relief", "safe now", "thankful"]
+        }
+        has_positive_text = any(word in t_lower for words in positive_keywords.values() for word in words)
+
+        if has_positive_text:
+            scores["relief"] = min(1.0, scores.get("relief", 0.0) + 0.15)
+            return scores
+
+        pitch_variance = float(acoustic.get("pitch_variance", 0.0))
+        energy = float(acoustic.get("energy", 0.0))
+        pause_ratio = float(acoustic.get("pause_ratio", 0.0))
+        speech_rate = float(acoustic.get("speech_rate_wpm", 120.0))
+
+        if pitch_variance > 22.0:
+            scores["fear"] = min(1.0, scores.get("fear", 0.0) + 0.15)
+            scores["anxiety"] = min(1.0, scores.get("anxiety", 0.0) + 0.10)
+        if energy < 0.12:
+            scores["sadness"] = min(1.0, scores.get("sadness", 0.0) + 0.12)
+            scores["hopelessness"] = min(1.0, scores.get("hopelessness", 0.0) + 0.08)
+        if pause_ratio > 0.30:
+            scores["sadness"] = min(1.0, scores.get("sadness", 0.0) + 0.08)
+            scores["anxiety"] = min(1.0, scores.get("anxiety", 0.0) + 0.08)
+        if speech_rate < 90.0:
+            scores["sadness"] = min(1.0, scores.get("sadness", 0.0) + 0.06)
+            scores["hopelessness"] = min(1.0, scores.get("hopelessness", 0.0) + 0.06)
+        if speech_rate > 150.0:
+            scores["anxiety"] = min(1.0, scores.get("anxiety", 0.0) + 0.06)
+
+        return scores
+
+    def classify(self, transcript_text: str, acoustic_features: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        scores = self._score_emotions(transcript_text)
+        scores = self._acoustic_adjustments(scores, acoustic_features, transcript_text=transcript_text)
+
+        sorted_emotions = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        primary = sorted_emotions[0][0] if sorted_emotions else "neutral"
+        secondary = sorted_emotions[1][0] if len(sorted_emotions) > 1 and sorted_emotions[1][1] > 0 else None
+
+        if max(scores.values()) == 0.0:
+            primary = "neutral"
+            confidence = 0.60
+        else:
+            confidence = min(0.95, 0.65 + sorted_emotions[0][1] * 0.3)
+
+        return {
+            "primary_emotion": primary,
+            "secondary_emotion": secondary,
+            "emotion_scores": dict(sorted_emotions),
+            "confidence": round(confidence, 2)
+        }
 
