@@ -17,8 +17,10 @@ export async function safeFetch<T>(
   }
 
   try {
+    const isAiCall = endpoint.includes('/chat') || endpoint.includes('/ai') || endpoint.includes('/voice');
+    const timeoutDuration = (options as any)?.timeoutMs || (isAiCall ? 25000 : 8000);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000); // 4s timeout
+    const timeoutId = setTimeout(() => controller.abort(), timeoutDuration);
 
     const token = typeof window !== 'undefined' ? (localStorage.getItem('saarthi_token') || localStorage.getItem('token')) : null;
     const authHeaders: Record<string, string> = token ? { 'Authorization': `Bearer ${token}` } : {};

@@ -17,20 +17,119 @@ logger = logging.getLogger(__name__)
 
 class ConfigurableExternalLLMProvider(LLMProvider):
     """
-    External LLM integration supporting OpenAI-compatible or custom REST endpoints.
-    Always falls back to LocalRuleLLMProvider on network errors, timeouts, or invalid schemas.
+    Production-grade LLM integration supporting:
+    - Groq (ultra-fast, free tier: llama-3.3-70b-versatile, llama-3.1-8b-instant)
+    - Google Gemini (gemini-1.5-flash, gemini-2.0-flash via OpenAI endpoint)
+    - OpenAI (gpt-4o-mini, gpt-4o, gpt-3.5-turbo)
+    - OpenRouter (meta-llama/llama-3.3-70b-instruct:free, mistral, etc.)
+    - Custom / Ollama (http://localhost:11434/v1/chat/completions)
+    Always falls back gracefully to smart local QA engine on network errors or timeouts.
     """
     def __init__(self):
         self.fallback = LocalRuleLLMProvider()
-        self.endpoint = settings.EXTERNAL_LLM_ENDPOINT
-        self.api_key = settings.LLM_API_KEY
-        self.enabled = settings.EXTERNAL_AI_ENABLED and bool(self.endpoint)
+
+    def _resolve_config(self) -> Optional[Dict[str, str]]:
+        # 1. Groq (Free, ultra-fast)
+        groq_key = getattr(settings, "GROQ_API_KEY", "").strip()
+        if groq_key:
+            return {
+                "name": "Groq",
+                "endpoint": getattr(settings, "EXTERNAL_LLM_ENDPOINT", "").strip() or "https://api.groq.com/openai/v1/chat/completions",
+                "api_key": groq_key,
+                "model": getattr(settings, "LLM_MODEL", "").strip() or "llama-3.3-70b-versatile"
+            }
+
+        # 2. Google Gemini (Free tier with generous rate limits)
+        gemini_key = getattr(settings, "GEMINI_API_KEY", "").strip()
+        if gemini_key:
+            return {
+                "name": "Gemini",
+                "endpoint": getattr(settings, "EXTERNAL_LLM_ENDPOINT", "").strip() or "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                "api_key": gemini_key,
+                "model": getattr(settings, "LLM_MODEL", "").strip() or "gemini-1.5-flash"
+            }
+
+        # 3. OpenAI
+        openai_key = getattr(settings, "OPENAI_API_KEY", "").strip()
+        if openai_key:
+            return {
+                "name": "OpenAI",
+                "endpoint": getattr(settings, "EXTERNAL_LLM_ENDPOINT", "").strip() or "https://api.openai.com/v1/chat/completions",
+                "api_key": openai_key,
+                "model": getattr(settings, "LLM_MODEL", "").strip() or "gpt-4o-mini"
+            }
+
+        # 4. OpenRouter
+        openrouter_key = getattr(settings, "OPENROUTER_API_KEY", "").strip()
+        if openrouter_key:
+            return {
+                "name": "OpenRouter",
+                "endpoint": getattr(settings, "EXTERNAL_LLM_ENDPOINT", "").strip() or "https://openrouter.ai/api/v1/chat/completions",
+                "api_key": openrouter_key,
+                "model": getattr(settings, "LLM_MODEL", "").strip() or "meta-llama/llama-3.3-70b-instruct:free"
+            }
+
+        # 5. Generic / Custom Endpoint (Ollama, Together, vLLM, custom)
+        ext_endpoint = getattr(settings, "EXTERNAL_LLM_ENDPOINT", "").strip()
+        ext_key = getattr(settings, "LLM_API_KEY", "").strip()
+        if ext_endpoint or ext_key:
+            return {
+                "name": "Custom",
+                "endpoint": ext_endpoint or "https://api.openai.com/v1/chat/completions",
+                "api_key": ext_key,
+                "model": getattr(settings, "LLM_MODEL", "").strip() or "gpt-4o-mini"
+            }
+
+        return None
 
     def extract_semantic_indicators(self, utterance: str, language: str) -> Dict[str, Any]:
         return self.fallback.extract_semantic_indicators(utterance, language)
 
     def analyze_chat_turn(self, message: str, language: str = "en", conversation_history: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
-        return self.fallback.analyze_chat_turn(message, language, conversation_history)
+        conf = self._resolve_config()
+        if not conf:
+            return self.fallback.analyze_chat_turn(message, language, conversation_history)
+
+        try:
+            res = self.generate_conversation_response(
+                user_message=message,
+                language=language,
+                stage="PRESENTING_CONCERN",
+                conversation_context={"recent_messages": conversation_history or []}
+            )
+
+            from app.services.ai.factory import get_safety_classifier
+            safety = get_safety_classifier().classify(message)
+
+            is_danger = "IMMEDIATE_DANGER" in safety.indicators
+            is_self_harm = "SELF_HARM" in safety.indicators
+            is_threat = "THREAT" in safety.indicators or "INTIMIDATION" in safety.indicators or "intimidation" in res.indicators
+
+            distress = 90 if (is_danger or is_self_harm) else (65 if is_threat else 30)
+            svi = 85 if (is_danger or is_self_harm) else (60 if is_threat else 30)
+            risk = "CRITICAL" if (is_danger or is_self_harm) else ("HIGH" if is_threat else "MODERATE")
+
+            return {
+                "reply": res.response,
+                "analysis": {
+                    "distress": distress,
+                    "fear": 80 if is_threat else 20,
+                    "anxiety": 65 if is_threat else 30,
+                    "trauma": 70 if is_threat else 25,
+                    "depression_indicator": 80 if is_self_harm else 20,
+                    "suicidal_ideation": is_self_harm,
+                    "intimidation": is_threat,
+                    "social_isolation": "SOCIAL_ISOLATION" in safety.indicators,
+                    "immediate_danger": is_danger
+                },
+                "svi": svi,
+                "risk_level": risk,
+                "recommended_action": safety.action_required or "SUPPORTIVE_MONITORING",
+                "requires_human": safety.requires_human_review or res.requires_human_review
+            }
+        except Exception as e:
+            logger.warning(f"External analyze_chat_turn failed ({e}), using local fallback.")
+            return self.fallback.analyze_chat_turn(message, language, conversation_history)
 
     def generate_conversation_response(
         self,
@@ -39,41 +138,119 @@ class ConfigurableExternalLLMProvider(LLMProvider):
         stage: str,
         conversation_context: Dict[str, Any]
     ) -> AIConversationResult:
-        if not self.enabled:
+        conf = self._resolve_config()
+        if not conf:
             return self.fallback.generate_conversation_response(
                 user_message, language, stage, conversation_context
             )
 
         try:
-            prompt = (
-                f"You are SAATHI, an empathetic trauma-informed assistant for victims of atrocities in India. "
-                f"Strict instructions: Never diagnose psychiatric disorders. Never make legal conclusions. "
-                f"Use simple language. Respect 'prefer not to answer'. Current stage: {stage}. Language: {language}. "
-                f"User message: {user_message}. Output JSON with keys: response, language, stage, intent, "
-                f"indicators, follow_up_question, risk_signals, requires_human_review, support_options, confidence, response_mode."
+            system_prompt = (
+                "You are SAATHI (साथी), an empathetic, trauma-informed digital assistant supporting citizens and victims "
+                "under the Scheduled Castes and Scheduled Tribes (Prevention of Atrocities) Act in India.\n\n"
+                "CRITICAL INSTRUCTIONS:\n"
+                f"1. Respond directly, specifically, and helpfully to the user's actual question or concern in their language ({language}: Hindi, Hinglish, or English).\n"
+                "2. NEVER repeat the same generic script or ignore the user's question.\n"
+                "3. If they ask about legal rights, explain: immediate non-bailable FIR registration, DSP-level 60-day investigation, "
+                "free legal aid via District Legal Services Authority (DLSA), Witness and Victim Protection under Section 15A, and statutory compensation under Rule 12.\n"
+                "4. If they ask about helplines, provide: NHAA (14566), Tele-MANAS mental health support (14416), Emergency Police (112), Women Helpline (181).\n"
+                "5. Never give clinical psychiatric diagnoses. Provide warm, validating, supportive, actionable guidance.\n"
+                "6. Prefer returning a JSON object with keys: 'response', 'intent', 'indicators', 'requires_human_review', 'support_options'. "
+                "If JSON is not supported, return your clear conversational answer directly."
             )
 
-            headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+            messages = [{"role": "system", "content": system_prompt}]
+
+            # Add recent conversation turns for contextual memory
+            recent = conversation_context.get("recent_messages", [])
+            for m in recent[-6:]:
+                sender = m.get("sender", "user")
+                role = "user" if sender == "user" else "assistant"
+                text = m.get("text", "")
+                if text:
+                    messages.append({"role": role, "content": text})
+
+            messages.append({"role": "user", "content": user_message})
+
+            headers = {"Content-Type": "application/json"}
+            if conf["api_key"]:
+                headers["Authorization"] = f"Bearer {conf['api_key']}"
+
             payload = {
-                "model": "saathi-trauma-assistant",
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.3
+                "model": conf["model"],
+                "messages": messages,
+                "temperature": float(getattr(settings, "LLM_TEMPERATURE", 0.3)),
+                "max_tokens": int(getattr(settings, "LLM_MAX_TOKENS", 800))
             }
 
-            with httpx.Client(timeout=4.0) as client:
-                resp = client.post(self.endpoint, json=payload, headers=headers)
+            timeout_secs = float(getattr(settings, "LLM_TIMEOUT_SECONDS", 25))
+
+            with httpx.Client(timeout=timeout_secs) as client:
+                resp = client.post(conf["endpoint"], json=payload, headers=headers)
                 if resp.status_code == 200:
                     data = resp.json()
-                    content = data["choices"][0]["message"]["content"]
-                    parsed = json.loads(content)
-                    return AIConversationResult.model_validate(parsed)
+                    raw_content = data["choices"][0]["message"]["content"]
+                    
+                    # Try to parse JSON from content
+                    clean_text = raw_content.strip()
+                    if clean_text.startswith("```"):
+                        lines = clean_text.splitlines()
+                        if lines[0].startswith("```"):
+                            lines = lines[1:]
+                        if lines and lines[-1].strip() == "```":
+                            lines = lines[:-1]
+                        clean_text = "\n".join(lines).strip()
+
+                    parsed = None
+                    try:
+                        parsed = json.loads(clean_text)
+                    except Exception:
+                        start = clean_text.find("{")
+                        end = clean_text.rfind("}")
+                        if start != -1 and end != -1 and end > start:
+                            try:
+                                parsed = json.loads(clean_text[start:end+1])
+                            except Exception:
+                                pass
+
+                    if isinstance(parsed, dict) and "response" in parsed:
+                        return AIConversationResult(
+                            response=str(parsed.get("response", "")),
+                            language=language,
+                            stage=str(parsed.get("stage", stage or "PRESENTING_CONCERN")),
+                            intent=str(parsed.get("intent", "CONVERSATIONAL_SUPPORT")),
+                            indicators=list(parsed.get("indicators", [])),
+                            follow_up_question=parsed.get("follow_up_question"),
+                            risk_signals=list(parsed.get("risk_signals", [])),
+                            requires_human_review=bool(parsed.get("requires_human_review", False)),
+                            support_options=list(parsed.get("support_options", ["Talk to Human Counsellor", "Free Legal Aid (DLSA)", "Helpline 14566"])),
+                            confidence=0.96,
+                            response_mode="SUPPORTIVE"
+                        )
+                    else:
+                        # Raw text response from LLM
+                        return AIConversationResult(
+                            response=raw_content.strip(),
+                            language=language,
+                            stage=stage or "PRESENTING_CONCERN",
+                            intent="CONVERSATIONAL_SUPPORT",
+                            indicators=[],
+                            follow_up_question=None,
+                            risk_signals=[],
+                            requires_human_review=False,
+                            support_options=["Talk to Human Counsellor", "Free Legal Aid (DLSA)", "Helpline 14566"],
+                            confidence=0.95,
+                            response_mode="SUPPORTIVE"
+                        )
                 else:
-                    logger.warning(f"External LLM error {resp.status_code}, activating graceful fallback.")
+                    logger.warning(
+                        f"External LLM ({conf['name']}) returned HTTP {resp.status_code}: {resp.text[:200]}. Falling back to smart local QA."
+                    )
                     return self.fallback.generate_conversation_response(
                         user_message, language, stage, conversation_context
                     )
         except Exception as e:
-            logger.warning(f"External LLM invocation failed ({e}), using deterministic fallback.")
+            logger.warning(f"External LLM invocation failed ({e}), using smart local QA fallback.")
             return self.fallback.generate_conversation_response(
                 user_message, language, stage, conversation_context
             )

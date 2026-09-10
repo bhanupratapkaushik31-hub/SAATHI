@@ -38,10 +38,19 @@ _emotion_classifier_instance = None
 def get_llm_provider() -> LLMProvider:
     global _llm_instance
     if _llm_instance is None:
-        mode = (settings.AI_PROVIDER or "mock").lower()
-        if mode == "external" and settings.EXTERNAL_AI_ENABLED:
+        has_real_key = bool(
+            getattr(settings, "GROQ_API_KEY", "")
+            or getattr(settings, "GEMINI_API_KEY", "")
+            or getattr(settings, "OPENAI_API_KEY", "")
+            or getattr(settings, "OPENROUTER_API_KEY", "")
+            or getattr(settings, "LLM_API_KEY", "")
+            or getattr(settings, "EXTERNAL_LLM_ENDPOINT", "")
+        )
+        provider_mode = (getattr(settings, "LLM_PROVIDER", "") or getattr(settings, "AI_PROVIDER", "") or "mock").lower()
+
+        if has_real_key or provider_mode in ["external", "groq", "gemini", "openai", "openrouter"]:
             _llm_instance = ConfigurableExternalLLMProvider()
-        elif mode == "local":
+        elif provider_mode == "local":
             _llm_instance = LocalRuleLLMProvider()
         else:
             _llm_instance = MockLLMProvider()

@@ -64,6 +64,16 @@ class Settings(BaseSettings):
     BHASHINI_API_KEY: str = ""
     BHASHINI_USER_ID: str = ""
 
+    # Real LLM Provider Keys & Endpoints (Groq, Gemini, OpenAI, OpenRouter)
+    GROQ_API_KEY: str = ""
+    GEMINI_API_KEY: str = ""
+    OPENAI_API_KEY: str = ""
+    OPENROUTER_API_KEY: str = ""
+    LLM_MODEL: str = ""
+    LLM_TEMPERATURE: float = 0.3
+    LLM_MAX_TOKENS: int = 800
+    LLM_TIMEOUT_SECONDS: int = 25
+
     # Whisper STT Configuration (OpenAI-compatible)
     WHISPER_API_KEY: str = ""
     WHISPER_API_BASE: str = "https://api.openai.com/v1"

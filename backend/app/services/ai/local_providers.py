@@ -598,7 +598,212 @@ class LocalRuleLLMProvider(LLMProvider):
                 response_mode="SAFETY_ALERT"
             )
 
-        # 4. Stage-driven progression
+        # 4. Contextual Knowledge-Based Question Answering (Answers user queries directly)
+        msg_clean = msg_lower.strip()
+        is_question = any(q in msg_clean for q in ["?", "kya", "kaise", "kyun", "kab", "kahan", "kitna", "what", "how", "why", "when", "where", "can", "explain", "tell", "batayein", "batao", "madad", "help"])
+
+        # Topic 1: Legal rights & FIR registration under SC/ST PoA Act
+        if any(w in msg_clean for w in ["fir", "kanoon", "legal", "law", "adhiniyam", "court", "adalat", "vakil", "lawyer", "section", "dhara", "ipc", "bns", "chargesheet"]):
+            resp = (
+                "अनुसूचित जाति एवं जनजाति (अत्याचार निवारण) अधिनियम के अंतर्गत आपके मुख्य कानूनी अधिकार:\n"
+                "1. **तुरंत FIR**: पुलिस को बिना किसी प्रारंभिक जांच के तुरंत गैर-जमानती धाराओं में FIR दर्ज करना अनिवार्य है।\n"
+                "2. **मुफ्त कानूनी सहायता**: जिला विधिक सेवा प्राधिकरण (DLSA) से आपको निःशुल्क सरकारी वकील मिलता है।\n"
+                "3. **DSP द्वारा जांच**: मामले की जांच पुलिस उपाधीक्षक (DSP/ACP) स्तर के अधिकारी द्वारा 60 दिनों में पूरी होनी चाहिए।\n"
+                "4. **गवाह व पीड़ित सुरक्षा (धारा 15A)**: धमकी या दबाव से सुरक्षा और अदालत आने-जाने का भत्ता पाने का अधिकार है।\n"
+                "क्या आपको FIR दर्ज कराने या वकील सहायता से जुड़ने में मदद चाहिए?"
+                if is_hi else
+                "Under the SC/ST (Prevention of Atrocities) Act, you are entitled to statutory legal rights:\n"
+                "1. **Mandatory FIR**: Police must register an FIR immediately under non-bailable sections without preliminary inquiry.\n"
+                "2. **Free Legal Aid**: You have the statutory right to a free advocate through the District Legal Services Authority (DLSA).\n"
+                "3. **Investigation by DSP**: Investigation must be completed within 60 days by an officer of Deputy Superintendent of Police (DSP) rank.\n"
+                "4. **Victim & Witness Protection (Sec 15A)**: Right to state-provided security, court travel allowances, and identity protection.\n"
+                "Would you like help connecting with free legal aid or filing a report?"
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="SUPPORT_NEEDS",
+                intent="LEGAL_INFORMATION",
+                indicators=["legal_aid_needed"],
+                follow_up_question=resp,
+                risk_signals=[],
+                requires_human_review=False,
+                support_options=["Free Legal Aid (DLSA)", "Helpline 14566", "Connect with Counsellor"],
+                confidence=0.96,
+                response_mode="SUPPORTIVE"
+            )
+
+        # Topic 2: Witness & Victim Protection (Section 15A / Police protection)
+        if any(w in msg_clean for w in ["15a", "protection", "suraksha", "escort", "gawah", "witness", "police"]) and any(w in msg_clean for w in ["right", "adhikar", "protection", "khatra", "dhamki", "threat", "police", "suraksha"]):
+            resp = (
+                "SC/ST अधिनियम की धारा 15A के तहत गवाहों और पीड़ितों को पूर्ण सुरक्षा का वैधानिक अधिकार है:\n"
+                "1. धमकी या दबाव की स्थिति में पुलिस सुरक्षा और गवाह संरक्षण आदेश तुरंत जारी किए जाते हैं।\n"
+                "2. आवश्यकता पड़ने पर सुरक्षित आश्रय (Safe Shelter) में स्थानांतरित किया जा सकता है।\n"
+                "3. अदालत में गवाही के दौरान पहचान गोपनीय रखने और पुलिस एस्कॉर्ट का प्रावधान है।\n"
+                "यदि अभी कोई खतरा है, तो कृपया तुरंत पुलिस हेल्पलाइन **112** या राष्ट्रीय हेल्पलाइन **14566** पर कॉल करें।"
+                if is_hi else
+                "Under Section 15A of the SC/ST PoA Act, victims and witnesses have explicit statutory protection rights:\n"
+                "1. Immediate police protection and restraining orders against accused persons attempting intimidation.\n"
+                "2. Relocation to safe shelter facilities when domestic or village safety is compromised.\n"
+                "3. Concealment of identity and state-funded secure transportation to Special Courts.\n"
+                "If you are facing immediate danger, call Emergency **112** or National Helpline **14566** immediately."
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="SAFETY",
+                intent="WITNESS_PROTECTION_INFO",
+                indicators=["witness_protection_query", "threat_intimidation"],
+                follow_up_question=resp,
+                risk_signals=["PROTECTION_ORDER_QUERY"],
+                requires_human_review=True,
+                support_options=["Emergency Police (112)", "National Helpline (14566)", "Safe Shelter Support"],
+                confidence=0.97,
+                response_mode="SAFETY_ALERT"
+            )
+
+        # Topic 3: Compensation & Financial Relief (Rule 12)
+        if any(w in msg_clean for w in ["compensation", "muawza", "relief", "raahat", "paisa", "paise", "fund", "financial", "rupaye", "rule 12"]):
+            resp = (
+                "SC/ST (अत्याचार निवारण) नियम 12 के अंतर्गत पीड़ितों को ₹85,000 से लेकर ₹8,25,000 तक की वैधानिक राहत राशि दी जाती है:\n"
+                "- **प्रथम किस्त**: FIR दर्ज होने और मेडिकल परीक्षण के तुरंत बाद जारी की जाती है।\n"
+                "- **द्वितीय किस्त**: विशेष अदालत में चार्जशीट (आरोप पत्र) दाखिल होने पर।\n"
+                "- **तृतीय किस्त**: मुकदमे के अंतिम निर्णय पर।\n"
+                "यह सहायता जिला मजिस्ट्रेट द्वारा सीधे बैंक खाते (DBT) में भेजी जाती है। क्या आप जिला अधिकारी से इस प्रक्रिया में सहायता चाहते हैं?"
+                if is_hi else
+                "Under Rule 12 of the SC/ST PoA Rules, victims are entitled to statutory compensation ranging from ₹85,000 up to ₹8,25,000:\n"
+                "- **1st Installment**: Disbursed immediately upon FIR registration and medical assessment.\n"
+                "- **2nd Installment**: Disbursed upon submission of chargesheet in the Special Court.\n"
+                "- **Final Installment**: Upon conviction or conclusion of trial.\n"
+                "Funds are transferred directly by the District Magistrate via DBT. Would you like guidance on the required documentation?"
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="SUPPORT_NEEDS",
+                intent="COMPENSATION_INFORMATION",
+                indicators=["compensation_inquiry"],
+                follow_up_question=resp,
+                risk_signals=[],
+                requires_human_review=False,
+                support_options=["District Officer Assistance", "Free Legal Aid", "Track Case Status"],
+                confidence=0.95,
+                response_mode="SUPPORTIVE"
+            )
+
+        # Topic 4: Official Helpline numbers & contacts
+        if any(w in msg_clean for w in ["helpline", "number", "phone", "contact", "sampark", "call", "14566", "14416", "112", "181"]):
+            resp = (
+                "सरकारी 24x7 आपातकालीन व सहायता हेल्पलाइन नंबर:\n"
+                "- **14566**: राष्ट्रीय अत्याचार निवारण हेल्पलाइन (NHAA) — अत्याचार व शिकायत दर्ज करने हेतु (टोल-फ्री)\n"
+                "- **14416**: Tele-MANAS — मानसिक स्वास्थ्य, तनाव और ट्रॉमा परामर्श (24 घंटे उपलब्ध)\n"
+                "- **112**: राष्ट्रीय आपातकालीन पुलिस सेवा — तत्काल सुरक्षा व पुलिस सहायता\n"
+                "- **181**: महिला हेल्पलाइन — संकटग्रस्त महिलाओं हेतु सहायता\n"
+                "आप इन नंबरों पर किसी भी समय निःशुल्क कॉल कर सकते हैं।"
+                if is_hi else
+                "Official 24x7 Emergency & Government Support Helplines:\n"
+                "- **14566**: National Helpline Against Atrocities (NHAA) — Atrocity complaints & monitoring (Toll-Free)\n"
+                "- **14416**: Tele-MANAS — Mental health, crisis distress & trauma counselling (24x7)\n"
+                "- **112**: National Emergency Response System (Police, Fire, Ambulance)\n"
+                "- **181**: Women in Distress Helpline\n"
+                "All these numbers are toll-free and operate 24 hours daily."
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="SUPPORT_NEEDS",
+                intent="HELPLINE_DIRECTORY",
+                indicators=["helpline_query"],
+                follow_up_question=resp,
+                risk_signals=[],
+                requires_human_review=False,
+                support_options=["Call 14566 (NHAA)", "Call 14416 (Tele-MANAS)", "Call 112 (Police)"],
+                confidence=0.98,
+                response_mode="SUPPORTIVE"
+            )
+
+        # Topic 5: Emotional distress & Counselling support
+        if any(w in msg_clean for w in ["counselling", "counsellor", "doctor", "psychologist", "dukh", "depression", "sad", "rona", "ro rahi", "neend", "tension", "chinta", "anxiety", "pareshan"]):
+            resp = (
+                "हम समझ सकते हैं कि इस कठिन समय में तनाव, घबराहट या अकेलापन महसूस होना स्वाभाविक है। "
+                "आपको इस स्थिति का अकेले सामना नहीं करना है। SAATHI पर आप किसी भी समय:\n"
+                "1. **Tele-MANAS (14416)** पर प्रशिक्षित मनोवैज्ञानिक से निःशुल्क बात कर सकते हैं।\n"
+                "2. हमारे पोर्टल के माध्यम से समर्पित काउंसलर से जुड़ सकते हैं।\n"
+                "क्या आप चाहते हैं कि हम आपको एक मानवीय काउंसलर से जोड़ें?"
+                if is_hi else
+                "It is completely natural to experience anxiety, grief, and emotional exhaustion after distressing events. "
+                "You do not have to carry this burden alone. Through SAATHI, you can:\n"
+                "1. Speak 24x7 with certified trauma psychologists at **Tele-MANAS (14416)**.\n"
+                "2. Connect directly with an assigned district counsellor for confidential support.\n"
+                "Would you like us to arrange a conversation with a trained human counsellor?"
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="SUPPORT_NEEDS",
+                intent="EMOTIONAL_SUPPORT",
+                indicators=["emotional_distress", "counselling_requested"],
+                follow_up_question=resp,
+                risk_signals=[],
+                requires_human_review=False,
+                support_options=["Connect with Human Counsellor", "Call Tele-MANAS (14416)", "Grounding Exercise"],
+                confidence=0.94,
+                response_mode="SUPPORTIVE"
+            )
+
+        # Topic 6: System / SAATHI inquiry
+        if any(w in msg_clean for w in ["saathi", "saarthi", "system", "portal", "svi", "kaise kaam", "what is this", "kya hai"]):
+            resp = (
+                "SAATHI (साथी) अनुसूचित जाति और अनुसूचित जनजाति के नागरिकों के लिए एक सुरक्षित, गोपनीय डिजिटल सहायता मंच है। "
+                "यह आपकी स्थिति और सुरक्षा स्तर (SVI - तनाव संवेदनशीलता सूचकांक) का निरंतर मूल्यांकन करता है, "
+                "कानूनी अधिकारों की जानकारी देता है, और जरूरत पड़ने पर तुरंत जिला अधिकारियों, कानूनी सहायता (DLSA) और काउंसलरों से जोड़ता है।\n"
+                "आप आज किस बारे में जानकारी या सहायता चाहते हैं?"
+                if is_hi else
+                "SAATHI (साथी) is an AI-assisted, trauma-informed digital early-warning and protection platform for victims of atrocities. "
+                "It monitors well-being and risk dynamics (SVI Index), provides statutory legal guidance, "
+                "and connects citizens directly with District Authorities, free DLSA advocates, and certified mental health counsellors.\n"
+                "How may SAATHI support you today?"
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="PRESENTING_CONCERN",
+                intent="SYSTEM_EXPLANATION",
+                indicators=[],
+                follow_up_question=resp,
+                risk_signals=[],
+                requires_human_review=False,
+                support_options=["Legal Rights Info", "Emotional Support", "Check Case Status"],
+                confidence=0.95,
+                response_mode="SUPPORTIVE"
+            )
+
+        # Topic 7: Case status & tracking
+        if any(w in msg_clean for w in ["case status", "mera case", "track", "progress", "stithi"]):
+            resp = (
+                "आप अपने केस की स्थिति कभी भी 'Check My Case' विकल्प में जाकर देख सकते हैं। "
+                "इसके लिए आपको केवल अपना 14-अंकीय संदर्भ नंबर (जैसे SAATHI-IND-2026-XXXXXXX) या पंजीकृत मोबाइल नंबर दर्ज करना होता है। "
+                "वहां आपको केस की जांच, सुरक्षा स्थिति और राहत राशि की अद्यतन जानकारी मिलेगी।"
+                if is_hi else
+                "You can track your case anytime in the 'Check My Case' section. "
+                "Simply enter your 14-digit reference number (e.g. SAATHI-IND-2026-XXXXXXX) or registered phone number "
+                "to view real-time investigation milestones, security tier, and relief disbursements."
+            )
+            return AIConversationResult(
+                response=resp,
+                language="hi" if is_hi else "en",
+                stage="SUPPORT_NEEDS",
+                intent="CASE_TRACKING_INQUIRY",
+                indicators=[],
+                follow_up_question=resp,
+                risk_signals=[],
+                requires_human_review=False,
+                support_options=["Check My Case", "Contact Nodal Officer", "Main Menu"],
+                confidence=0.96,
+                response_mode="SUPPORTIVE"
+            )
+
+        # 5. Stage-driven progression (Only if no specific question/topic was matched)
         curr_stage = stage or conversation_context.get("current_stage", "GREETING")
 
         if curr_stage == "GREETING":
@@ -652,21 +857,26 @@ class LocalRuleLLMProvider(LLMProvider):
 
         elif curr_stage in ["SUPPORT_NEEDS", "SUMMARY"]:
             next_stage = "SUMMARY"
+            # Instead of a repetitive static script, acknowledge the user's specific text
             resp = (
-                "Aapki saari baatein dhyaan se note kar li gayi hain. Hamari team aapko jald se jald "
-                "uchit sahayata se jodne ke liye tatpar hai. Kya aap ek prashikshit human counsellor se sidhe judna chahte hain?"
+                f"Aapne jo baat sajha ki hai: '{msg}'. Humne use note kar liya hai. "
+                "SAATHI aapko nishulk kanooni sahayata (DLSA), police suraksha ya trained counsellor se jodne ke liye taiyar hai. "
+                "Aap aage kis vishay mein madad chahte hain?"
                 if is_hi else
-                "We have carefully recorded your concerns and support needs. Our team is ready to connect you with authorized services. "
-                "Would you like to speak directly with an assigned human counsellor?"
+                f"Regarding your query: '{msg}'. We have recorded your input. "
+                "SAATHI can connect you directly with free legal aid (DLSA), police protection coordination, or trauma counselling. "
+                "What specific step would you like to take next?"
             )
-            support_options = ["Connect with Human Counsellor", "Download Summary", "Finish"]
+            support_options = ["Connect with Human Counsellor", "Free Legal Aid (DLSA)", "National Helpline (14566)"]
 
         else:
             next_stage = "PRESENTING_CONCERN"
             resp = (
-                "Hum aapki baat sunne aur sahayata karne ke liye yahan hain. Aap jo bhi share karna chahein, bina kisi jhijhak ke bata sakte hain."
+                f"Hum aapki baat sunne aur sahayata karne ke liye yahan hain: '{msg}'. "
+                "Aap bina kisi jhijhak ke apne sawal ya pareshani bata sakte hain."
                 if is_hi else
-                "We are here to listen and help connect you with support. Please share whatever you are comfortable disclosing."
+                f"We are here to listen and assist with '{msg}'. "
+                "Please feel free to ask any question or share whatever support you need."
             )
             support_options = ["Explore Options", "Request Human Support"]
 
