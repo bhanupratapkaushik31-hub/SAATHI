@@ -18,4 +18,3 @@
 | **14. Human-in-the-Loop Governance** | All interventions require human counsellor review; AI acts as decision-support | `backend/app/services/safety_engine.py`, `frontend/src/pages/CounsellorPortal.tsx` |
 | **15. Integration with NHAA 14566** | Mock National Helpline Against Atrocities (14566) integration adapter | `backend/app/services/mock_nhaa_service.py`, `backend/app/routers/mock_nhaa.py` |
 | **16. IVRS & Phone Channels** | Telephone keypad push-button IVRS simulator and automated SMS dispatcher | `frontend/src/pages/IVRSDemoPage.tsx`, `backend/app/routers/simulator.py` |
-| **17. Zero External API Dependency Mode** | Out-of-the-box local operation with SQLite, mock providers, and 10 benchmark cases | `backend/app/services/provider_abstraction.py`, `backend/app/services/seed_data.py` |
