@@ -21,7 +21,7 @@ export const VictimInteractionPage: React.FC<VictimInteractionPageProps> = ({
 
   const handleReadAloudWelcome = () => {
     const text = language === 'hi'
-      ? 'सारथी में आपका स्वागत है। आपकी पहचान गोपनीय है। आप बोलकर बता सकते हैं, संदेश टाइप कर सकते हैं, सुलभता मोड चुन सकते हैं, या मानवीय सहायता मांग सकते हैं।'
+      ? 'साथी में आपका स्वागत है। आपकी पहचान गोपनीय है। आप बोलकर बता सकते हैं, संदेश टाइप कर सकते हैं, सुलभता मोड चुन सकते हैं, या मानवीय सहायता मांग सकते हैं।'
       : 'Welcome to SAATHI. Your session is confidential. You can talk to SAATHI, type a message, use accessible mode, or request human assistance.';
     speakText(text, language === 'hi' ? 'hi-IN' : 'en-IN');
   };

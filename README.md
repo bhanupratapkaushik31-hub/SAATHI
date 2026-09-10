@@ -1,4 +1,4 @@
-# SAATHI (सारथी)
+# SAATHI (साथी)
 ### AI-Powered Dynamic Mental Health Monitoring and Distress Prediction System for Victims of Atrocities
 **SIH Problem Statement**: 26094 | **Category**: Software SIH Prototype
 

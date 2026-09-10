@@ -88,7 +88,7 @@ export const Navbar: React.FC<Props> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-xl tracking-tight text-slate-900">
-                    SAATHI (सारथी)
+                    SAATHI (साथी)
                   </span>
                   <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded">
                     SIH 26094

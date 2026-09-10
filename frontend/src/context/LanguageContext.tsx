@@ -15,26 +15,26 @@ interface LanguageContextType {
 const translations: Record<string, Record<string, string>> = {
   // Brand & Header
   brandTitle: {
-    hi: 'सारथी (SAATHI)',
+    hi: 'साथी (SAATHI)',
     en: 'SAATHI',
-    hinglish: 'SAATHI (सारथी)',
-    bn: 'সারথী (SAATHI)',
-    mr: 'सारथी (SAATHI)',
+    hinglish: 'SAATHI (साथी)',
+    bn: 'সাথী (SAATHI)',
+    mr: 'साथी (SAATHI)',
     ta: 'சாரதி (SAATHI)',
     te: 'సారథి (SAATHI)',
-    gu: 'સારથી (SAATHI)',
+    gu: 'સાથી (SAATHI)',
     kn: 'ಸಾರಥಿ (SAATHI)',
     ml: 'സാരഥി (SAATHI)',
-    pa: 'ਸਾਰਥੀ (SAATHI)',
-    or: 'ସାରଥୀ (SAATHI)',
-    ur: 'سارتھی (SAATHI)'
+    pa: 'ਸਾਥੀ (SAATHI)',
+    or: 'ସାଥୀ (SAATHI)',
+    ur: 'ساتھی (SAATHI)'
   },
   brandTagline: {
-    hi: 'आप अकेले नहीं हैं। सारथी आपकी बात सुनने और सहायता से जोड़ने के लिए यहाँ है।',
+    hi: 'आप अकेले नहीं हैं। साथी आपकी बात सुनने और सहायता से जोड़ने के लिए यहाँ है।',
     en: 'You are not alone. SAATHI is here to listen, support and connect you with help.',
     hinglish: 'Aap akele nahi hain. SAATHI aapki baat sunne aur help se jodne ke liye yahan hai.',
-    bn: 'আপনি একা নন। সারথী আপনাকে শুনতে, সমর্থন করতে এবং সাহায্যের সাথে যুক্ত করতে এখানে রয়েছে।',
-    mr: 'तुम्ही एकटे नाही आहात. सारथी तुमचे ऐकण्यासाठी आणि मदत मिळवून देण्यासाठी येथे आहे.'
+    bn: 'আপনি একা নন। সাথী আপনাকে শুনতে, সমর্থন করতে এবং সাহায্যের সাথে যুক্ত করতে এখানে রয়েছে।',
+    mr: 'तुम्ही एकटे नाही आहात. साथी तुमचे ऐकण्यासाठी आणि मदत मिळवून देण्यासाठी येथे आहे.'
   },
   heroMessage: {
     hi: 'आप अकेले नहीं हैं।',
@@ -52,11 +52,11 @@ const translations: Record<string, Record<string, string>> = {
     ur: 'آپ اکیلے نہیں ہیں۔'
   },
   heroSubtitle: {
-    hi: 'सारथी आपकी बात सुनने, सहायता देने और आपको सही मदद से जोड़ने के लिए तैयार है।',
+    hi: 'साथी आपकी बात सुनने, सहायता देने और आपको सही मदद से जोड़ने के लिए तैयार है।',
     en: 'SAATHI is here to listen, support and connect you with safe, confidential help.',
     hinglish: 'SAATHI aapki baat sunne aur safe help se jodne ke liye yahan hai.',
-    bn: 'সারথী আপনাকে শুনতে, সমর্থন করতে এবং গোপনীয় সাহায্যের সাথে যুক্ত করতে প্রস্তুত।',
-    mr: 'सारथी तुमचे ऐकण्यासाठी, मदत करण्यासाठी आणि सुरक्षित मदतीशी जोडण्यासाठी येथे आहे.'
+    bn: 'সাথী আপনাকে শুনতে, সমর্থন করতে এবং গোপনীয় সাহায্যের সাথে যুক্ত করতে প্রস্তুত।',
+    mr: 'साथी तुमचे ऐकण्यासाठी, मदत करण्यासाठी आणि सुरक्षित मदतीशी जोडण्यासाठी येथे आहे.'
   },
   btnGetSupport: {
     hi: 'सहायता प्राप्त करें (Get Support)',
@@ -76,7 +76,7 @@ const translations: Record<string, Record<string, string>> = {
   
   // Patient Actions
   actionTalk: {
-    hi: 'सारथी से बोलकर बात करें',
+    hi: 'साथी से बोलकर बात करें',
     en: 'Talk to SAATHI',
     hinglish: 'Talk to SAATHI'
   },
@@ -86,7 +86,7 @@ const translations: Record<string, Record<string, string>> = {
     hinglish: 'Apni bhasha mein bolkar baat karein'
   },
   actionChat: {
-    hi: 'सारथी से चैट करें',
+    hi: 'साथी से चैट करें',
     en: 'Chat with SAATHI',
     hinglish: 'Chat with SAATHI'
   },
@@ -162,7 +162,7 @@ const translations: Record<string, Record<string, string>> = {
     hinglish: 'Aap kabhi bhi stop kar sakte hain.'
   },
   understandingText: {
-    hi: 'सारथी आपकी बात समझ रहा है...',
+    hi: 'साथी आपकी बात समझ रहा है...',
     en: 'SAATHI is understanding your response...',
     hinglish: 'SAATHI samajh raha hai...'
   },

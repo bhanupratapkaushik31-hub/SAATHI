@@ -142,7 +142,7 @@ def test_speech_first_and_dtmf_ivrs():
     })
     assert call_res.status_code == 200
     sess_id = call_res.json()["session_id"]
-    assert "सारथी" in call_res.json()["prompt_text"]
+    assert "साथी" in call_res.json()["prompt_text"]
 
     # 2. Spoken choice: "Mujhe continue karna hai" -> CONTINUE_CASE
     speech_res = client.post("/api/v1/ivrs/input", json={

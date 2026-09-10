@@ -65,7 +65,7 @@ export const reportService = {
         </head>
         <body>
           <div class="header">
-            <h2>SAATHI (सारथी) • Official Protection & Distress Report</h2>
+            <h2>SAATHI (साथी) • Official Protection & Distress Report</h2>
             <p><strong>${report.title}</strong> • Jurisdiction: ${report.jurisdiction}</p>
             <p style="font-size: 12px; color: #64748b;">Generated on: ${report.generatedAt} | Review Period: ${report.period}</p>
           </div>

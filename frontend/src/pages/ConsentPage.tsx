@@ -26,7 +26,7 @@ export const ConsentPage: React.FC<ConsentPageProps> = ({
   });
 
   const fullConsentNarration = language === 'hi'
-    ? 'सारथी सहमति सूचना। यह प्रणाली केवल आपके संकट स्तर को समझने और प्रशिक्षित परामर्शदाता से जोड़ने के लिए बनाई गई है। यह कोई चिकित्सा निदान या पुलिस एफआईआर का विकल्प नहीं है। आप किसी भी प्रश्न को छोड़ सकते हैं या सहमति बिना भी सुरक्षित बाहर निकल सकते हैं।'
+    ? 'साथी सहमति सूचना। यह प्रणाली केवल आपके संकट स्तर को समझने और प्रशिक्षित परामर्शदाता से जोड़ने के लिए बनाई गई है। यह कोई चिकित्सा निदान या पुलिस एफआईआर का विकल्प नहीं है। आप किसी भी प्रश्न को छोड़ सकते हैं या सहमति बिना भी सुरक्षित बाहर निकल सकते हैं।'
     : 'SAATHI Informed Consent Notice. This system is designed solely to understand well-being trends and connect you with human support professionals. It is not an automated medical diagnosis. You may skip any question or continue without consent at any time.';
 
   const handleReadAloud = () => {

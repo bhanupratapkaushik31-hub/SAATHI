@@ -16,7 +16,7 @@ class IVRSService:
     """
 
     MENU_TEXT_HI = (
-        "सारथी में आपका स्वागत है। "
+        "साथी में आपका स्वागत है। "
         "अपने मौजूदा मामले को जारी रखने के लिए 1 दबाएं या 'कंटिन्यू' कहें। "
         "नई शिकायत या चिंता दर्ज करने के लिए 2 दबाएं। "
         "सुरक्षा सहायता के लिए 3 दबाएं। "
@@ -205,7 +205,7 @@ class IVRSService:
             return IVRSResponse(
                 session_id=req.session_id,
                 case_id=case_id,
-                prompt_text="सारथी हेल्पलाइन पर संपर्क करने के लिए धन्यवाद। सुरक्षित रहें। नमस्ते।",
+                prompt_text="साथी हेल्पलाइन पर संपर्क करने के लिए धन्यवाद। सुरक्षित रहें। नमस्ते।",
                 audio_url="/api/v1/voice/goodbye.mp3",
                 expected_input="NONE",
                 current_menu_level=0,

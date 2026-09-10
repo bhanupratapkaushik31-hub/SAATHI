@@ -1,4 +1,4 @@
-# SAARTHI — Post-Prototype TODO & Production Readiness Tracker
+# SAATHI — Post-Prototype TODO & Production Readiness Tracker
 
 > Generated from codebase analysis on 2026-09-04.  
 > Status: SIH Prototype complete (Parts 1–8). Items below are required for production deployment.
@@ -42,7 +42,7 @@ All 5 adapters raise `NotImplementedError` in PRODUCTION mode:
 - Retry + timeout logic (recommended: 3 retries, 10s timeout)
 - HMAC signature verification for webhook callbacks
 - Circuit breaker to prevent cascade failures
-- Structured error mapping to SAARTHI error codes
+- Structured error mapping to SAATHI error codes
 
 **Files**: `backend/app/integrations/*.py`, `backend/app/integrations/base.py`, `backend/app/integrations/registry.py`
 

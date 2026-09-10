@@ -323,6 +323,8 @@ class ConversationManager:
         _in_memory_sessions.clear()
         if self.redis_client:
             try:
+                for key in self.redis_client.scan_iter("saathi:session:*"):
+                    self.redis_client.delete(key)
                 for key in self.redis_client.scan_iter("saarthi:session:*"):
                     self.redis_client.delete(key)
             except Exception:

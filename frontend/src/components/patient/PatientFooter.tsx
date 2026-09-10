@@ -18,7 +18,7 @@ export const PatientFooter: React.FC<Props> = ({ setActiveTab, onOpenStaffPortal
               <Heart className="w-5 h-5 text-teal-200 fill-teal-200" />
             </div>
             <div>
-              <strong className="text-white text-base block font-serif">SAATHI (सारथी)</strong>
+              <strong className="text-white text-base block font-serif">SAATHI (साथी)</strong>
               <span className="text-xs text-teal-300">
                 You are not alone. Support is available for victims of atrocities and distress.
               </span>

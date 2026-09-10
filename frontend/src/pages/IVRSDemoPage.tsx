@@ -9,7 +9,7 @@ import {
 export const IVRSDemoPage: React.FC = () => {
   const [callActive, setCallActive] = useState<boolean>(true);
   const [currentPrompt, setCurrentPrompt] = useState<string>(
-    'सारथी में आपका स्वागत है। अपने मौजूदा मामले को जारी रखने के लिए 1 दबाएं या "कंटिन्यू" कहें। नई शिकायत के लिए 2 दबाएं। सुरक्षा सहायता के लिए 3 दबाएं। अधिकारी से बात करने के लिए 4 दबाएं। भाषा बदलने के लिए 5 दबाएं। दोबारा सुनने के लिए 9 दबाएं, कॉल समाप्त करने के लिए 0 दबाएं।'
+    'साथी में आपका स्वागत है। अपने मौजूदा मामले को जारी रखने के लिए 1 दबाएं या "कंटिन्यू" कहें। नई शिकायत के लिए 2 दबाएं। सुरक्षा सहायता के लिए 3 दबाएं। अधिकारी से बात करने के लिए 4 दबाएं। भाषा बदलने के लिए 5 दबाएं। दोबारा सुनने के लिए 9 दबाएं, कॉल समाप्त करने के लिए 0 दबाएं।'
   );
   const [lastInput, setLastInput] = useState<{ mode: string; value: string } | null>(null);
   const [spokenText, setSpokenText] = useState<string>('');
@@ -72,7 +72,7 @@ export const IVRSDemoPage: React.FC = () => {
         setCurrentPrompt(`मूल्यांकन जारी है। वर्तमान चरण: ${pendingStage}। क्या आप अभी सुरक्षित हैं?`);
         setMenuLevel(2);
       } else if (digits === '0') {
-        setCurrentPrompt('सारथी हेल्पलाइन पर संपर्क करने के लिए धन्यवाद। सुरक्षित रहें। नमस्ते।');
+        setCurrentPrompt('साथी हेल्पलाइन पर संपर्क करने के लिए धन्यवाद। सुरक्षित रहें। नमस्ते।');
         setCallActive(false);
       }
     }
@@ -99,7 +99,7 @@ export const IVRSDemoPage: React.FC = () => {
     setMenuLevel(1);
     setLastInput(null);
     setCurrentPrompt(
-      'सारथी में आपका स्वागत है। अपने मौजूदा मामले को जारी रखने के लिए 1 दबाएं या "कंटिन्यू" कहें। नई शिकायत के लिए 2 दबाएं। सुरक्षा सहायता के लिए 3 दबाएं। अधिकारी से बात करने के लिए 4 दबाएं।'
+      'साथी में आपका स्वागत है। अपने मौजूदा मामले को जारी रखने के लिए 1 दबाएं या "कंटिन्यू" कहें। नई शिकायत के लिए 2 दबाएं। सुरक्षा सहायता के लिए 3 दबाएं। अधिकारी से बात करने के लिए 4 दबाएं।'
     );
   };
 
@@ -178,7 +178,7 @@ export const IVRSDemoPage: React.FC = () => {
                 <div className="flex items-center justify-between text-teal-300 font-bold">
                   <span className="flex items-center gap-1.5">
                     <Volume2 className="w-4 h-4 text-teal-400 animate-pulse" />
-                    <span>IVRS Voice Prompt (सारथी आवाज़):</span>
+                    <span>IVRS Voice Prompt (साथी आवाज़):</span>
                   </span>
                   <span className="text-[10px] text-slate-400 uppercase font-mono">Menu Level {menuLevel}</span>
                 </div>
