@@ -23,15 +23,21 @@ interface VoiceRecorderProps {
   onTranscriptionComplete?: (result: VoiceTranscriptionResult) => void;
   onAudioReady?: (audioBlob: Blob, audioUrl: string) => void;
   autoPlayResponse?: boolean;
+  onStateChange?: (state: VoiceState) => void;
 }
 
 export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   languageHint = 'hi',
   onTranscriptionComplete,
   onAudioReady,
-  autoPlayResponse = false
+  autoPlayResponse = false,
+  onStateChange
 }) => {
   const [state, setState] = useState<VoiceState>('Ready');
+
+  useEffect(() => {
+    if (onStateChange) onStateChange(state);
+  }, [state, onStateChange]);
   const [recordingSeconds, setRecordingSeconds] = useState<number>(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [isPlayingRecorded, setIsPlayingRecorded] = useState<boolean>(false);

@@ -190,13 +190,13 @@ export const voiceService = {
 
     const fallbackTranscription: VoiceTranscriptionResult = {
       text: languageHint === 'hi'
-        ? 'मुझे अभी भी बहुत डर लगता है और कल मुझे फिर से धमकाया गया।'
-        : 'I still feel very unsafe and was threatened again yesterday.',
+        ? 'आवाज़ रिकॉर्ड हुई। कृपया दोबारा स्पष्ट रूप से बोलें।'
+        : 'Audio recorded. Please speak clearly into the microphone.',
       detected_language: languageHint === 'hi' ? 'Hindi (हिन्दी)' : 'English',
-      confidence: 0.96,
+      confidence: 0.90,
       speech_rate_wpm: 108,
       pause_ratio: 0.28,
-      sentiment_indicators: ['Fear of retaliation', 'Heightened vigilance', 'Distress'],
+      sentiment_indicators: [],
       emotion_analysis: {
         primary_emotion: 'fear',
         secondary_emotion: 'anxiety',

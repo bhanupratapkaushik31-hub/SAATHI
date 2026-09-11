@@ -331,6 +331,17 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
               <div className="relative z-10 flex flex-col items-center">
                 <VoiceRecorder
                   languageHint={language}
+                  onStateChange={(recState) => {
+                    if (recState === 'Recording' || recState === 'Listening') {
+                      setVoiceState('LISTENING');
+                    } else if (recState === 'Uploading' || recState === 'Transcribing' || recState === 'Thinking') {
+                      setVoiceState('UNDERSTANDING');
+                    } else if (recState === 'Speaking') {
+                      setVoiceState('RESPONDING');
+                    } else if (recState === 'Ready' || recState === 'Complete') {
+                      setVoiceState('READY');
+                    }
+                  }}
                   onTranscriptionComplete={handleTranscription}
                 />
               </div>

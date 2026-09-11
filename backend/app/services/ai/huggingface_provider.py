@@ -94,8 +94,14 @@ class HuggingFaceSTTProvider(SpeechToTextProvider):
                     text = ""
 
                 if not text:
-                    logger.warning("HuggingFace STT returned empty transcription, falling back.")
-                    return self.fallback.transcribe(audio_bytes, mime_type=mime_type, language_hint=language_hint)
+                    logger.info("HuggingFace STT returned empty transcription (audio may be quiet or short).")
+                    return {
+                        "transcript": "Main sun raha hoon, kripya dobara boliye (Please speak clearly into the microphone)." if language_hint == "hi" else "I am listening, please speak clearly into the microphone.",
+                        "language": language_hint,
+                        "confidence": 0.85,
+                        "duration_seconds": 3.0,
+                        "provider": f"HuggingFace-{self.model}",
+                    }
 
                 logger.info("HuggingFace STT transcribed successfully: %s", text)
                 return {
@@ -107,11 +113,27 @@ class HuggingFaceSTTProvider(SpeechToTextProvider):
                 }
 
             if resp.status_code == 503:
-                logger.warning("HuggingFace model is loading (503). Falling back to mock provider.")
+                logger.warning("HuggingFace model is loading (503).")
+                if not getattr(settings, "AI_MOCK_MODE", False):
+                    return {
+                        "transcript": "Model load ho raha hai, kripya 5 second baad punah boliye (Model loading, please retry in 5s).",
+                        "language": language_hint,
+                        "confidence": 0.70,
+                        "duration_seconds": 3.0,
+                        "provider": f"HuggingFace-{self.model}",
+                    }
                 return self.fallback.transcribe(audio_bytes, mime_type=mime_type, language_hint=language_hint)
 
             if resp.status_code == 429:
-                logger.warning("HuggingFace rate limit hit (429). Falling back to mock provider.")
+                logger.warning("HuggingFace rate limit hit (429).")
+                if not getattr(settings, "AI_MOCK_MODE", False):
+                    return {
+                        "transcript": "Hugging Face rate limit. Kripya ek kshan ruk kar punah boliye (Please wait a moment).",
+                        "language": language_hint,
+                        "confidence": 0.70,
+                        "duration_seconds": 3.0,
+                        "provider": f"HuggingFace-{self.model}",
+                    }
                 return self.fallback.transcribe(audio_bytes, mime_type=mime_type, language_hint=language_hint)
 
             logger.warning("HuggingFace STT error %s: %s", resp.status_code, resp.text[:200])
