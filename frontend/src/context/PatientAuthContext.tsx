@@ -33,6 +33,8 @@ export interface AssessmentHistoryRecord {
     socialVulnerability: number;
     functionalImpairment: number;
   };
+  pss10RawScore?: number; // Raw PSS-10 sum (0-40)
+  pss10NormalizedScore?: number; // Normalized Stress Vulnerability Score (0-100)
   notes?: string;
 }
 
@@ -54,6 +56,8 @@ export interface PatientProfile {
   hasCalculatedScore?: boolean;
   latestConditionScore?: number;
   latestRiskLevel?: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
+  pss10RawScore?: number; // Raw PSS-10 sum (0-40)
+  pss10NormalizedScore?: number; // Normalized Stress Vulnerability Score (0-100)
   assessmentSource?: 'VOICE' | 'CHAT' | 'ASSESSMENT' | 'HOLISTIC';
   assessmentTimestamp?: string;
   conditionBreakdown?: {
@@ -206,6 +210,8 @@ interface PatientAuthContextType {
     meta?: {
       voiceFeatures?: AssessmentHistoryRecord['voiceFeatures'];
       chatSignals?: AssessmentHistoryRecord['chatSignals'];
+      pss10RawScore?: number;
+      pss10NormalizedScore?: number;
       notes?: string;
     }
   ) => void;
@@ -338,6 +344,8 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     meta?: {
       voiceFeatures?: AssessmentHistoryRecord['voiceFeatures'];
       chatSignals?: AssessmentHistoryRecord['chatSignals'];
+      pss10RawScore?: number;
+      pss10NormalizedScore?: number;
       notes?: string;
     }
   ) => {
@@ -375,6 +383,8 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
         riskLevel,
         voiceFeatures: meta?.voiceFeatures,
         chatSignals: meta?.chatSignals,
+        pss10RawScore: meta?.pss10RawScore,
+        pss10NormalizedScore: meta?.pss10NormalizedScore ?? score,
         breakdown: finalBreakdown,
         notes: meta?.notes || (source === 'VOICE' ? 'Voice check-in complete.' : source === 'CHAT' ? 'Chat session complete.' : 'Check-in completed.')
       };
@@ -387,6 +397,8 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
         hasCalculatedScore: true,
         latestConditionScore: score,
         latestRiskLevel: riskLevel,
+        pss10RawScore: meta?.pss10RawScore,
+        pss10NormalizedScore: meta?.pss10NormalizedScore ?? score,
         assessmentSource: source,
         assessmentTimestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', Today',
         conditionBreakdown: finalBreakdown,

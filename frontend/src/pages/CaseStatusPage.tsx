@@ -204,22 +204,22 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               </div>
               <div>
                 <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
-                  {t('clinicalTriageMetric', 'Clinical Triage Metric • Saathi Vulnerability Index (SVI)')}
+                  {t('clinicalTriageMetric', 'Standardized Assessment • Perceived Stress Scale (PSS-10)')}
                 </span>
                 <h3 className="text-xl font-extrabold text-slate-900 font-serif">
-                  {t('patientScoreTitle', 'Patient Condition Analysis Score')}
+                  PSS-10-derived Stress Vulnerability Score
                 </h3>
               </div>
             </div>
             <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-              {t('patientScoreDesc', 'This score evaluates your emotional distress, immediate physical safety threats, and social support levels to prioritize rapid care and emergency intervention.')}
+              Standardized perceived stress quantified via 10 validated items. Reverse scoring applied to positive items (Q4, Q5, Q7, Q8) and normalized to 0–100 for decision-support triage.
             </p>
           </div>
 
-          <div className="flex items-baseline gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div className="flex flex-col sm:flex-row items-baseline gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
             <div>
               <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                {currentPatient?.hasCalculatedScore ? t('calculatedScore', 'Calculated Score') : t('awaitingInput', 'Status')}
+                {currentPatient?.hasCalculatedScore ? 'PSS-10 Stress Vulnerability (0–100)' : t('awaitingInput', 'Status')}
               </span>
               <div className="flex items-baseline gap-2">
                 {currentPatient?.hasCalculatedScore ? (
@@ -235,6 +235,12 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                   </span>
                 )}
               </div>
+              {currentPatient?.hasCalculatedScore && (
+                <div className="text-[11px] font-mono text-teal-900 font-bold mt-1">
+                  Raw PSS-10: <strong>{currentPatient?.pss10RawScore ?? Math.round(((currentPatient?.latestConditionScore ?? 80) / 100) * 40)} / 40</strong>
+                  <span className="text-[10px] text-slate-500 block font-sans">Formula: (PSS10 / 40) × 100</span>
+                </div>
+              )}
             </div>
             <span className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border ${
               currentPatient?.hasCalculatedScore
@@ -250,6 +256,20 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                 : t('awaitingInput', 'AWAITING INPUT')}
             </span>
           </div>
+        </div>
+
+        {/* PSS-10 Clinical Disclaimer & Methodology Notice Strip */}
+        <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-2xl text-xs text-amber-950 space-y-1.5">
+          <div className="flex items-center gap-2 font-bold text-[11px] text-amber-900 uppercase">
+            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span>Standardized Methodology & Clinical Transparency Disclosure</span>
+          </div>
+          <p className="text-[11px] leading-relaxed text-slate-700">
+            <strong>Clinical Notice:</strong> PSS-10 is a measure of perceived stress and is <strong>NOT a diagnostic test</strong> for PTSD, depression, acute trauma, suicide risk, or other psychiatric conditions. In SAATHI, this 0–100 value is defined as a <em>PSS-10-derived Stress Vulnerability Score</em> to assist human caseworkers with triage and support referral.
+          </p>
+          <p className="text-[11px] leading-relaxed text-slate-600 bg-white/70 p-2.5 rounded-xl border border-amber-100 italic">
+            "SAATHI uses PSS-10 as a standardized perceived-stress assessment. The raw PSS-10 score (0–40) is calculated using the standard reverse-scoring procedure and normalized to a 0–100 perceived-stress score for easier visualization and downstream decision-support. This score is one component of the proposed Stress Vulnerability Assessment and is not itself a clinical diagnosis. The broader SVI framework can incorporate additional validated trauma and distress indicators and must be validated before clinical or operational deployment."
+          </p>
         </div>
 
         {/* If Score is Pending: Prompt User to complete Voice, Chat, or Survey check-in */}

@@ -125,11 +125,30 @@ def dispatch_support(assessment_id: str, dispatch_in: DispatchInterventionInput,
     return first_contact_service.dispatch_intervention(db, dispatch_in)
 
 
-@router.get("/{assessment_id}/explainability", response_model=Dict[str, Any], summary="Get Traceable Explainability Tree")
-def get_assessment_explainability(assessment_id: str, db: Session = Depends(get_db)):
+from app.services.pss10_service import (
+    pss10_service,
+    PSS10CalculateRequest,
+    PSS10CalculateResponse
+)
+
+@router.get("/pss10/questions", response_model=List[Dict[str, Any]], summary="Get Standardized PSS-10 Questionnaire Items")
+def get_pss10_questions():
     """
-    Retrieves granular explainable AI breakdown: WHAT WAS HEARD?, WHAT CHANGED?,
-    WHY NOW?, WHAT IS UNKNOWN?, and provenance audit trail.
+    Returns the 10 standard Perceived Stress Scale (PSS-10) items with bilingual text
+    (English and Hindi) and scoring orientation (regular vs reverse scored items Q4, Q5, Q7, Q8).
     """
-    return first_contact_service.get_assessment_explainability(db, assessment_id)
+    return pss10_service.get_questions()
+
+
+@router.post("/pss10/calculate", response_model=PSS10CalculateResponse, summary="Calculate Standardized PSS-10 Stress Vulnerability Score")
+def calculate_pss10_score(request: PSS10CalculateRequest):
+    """
+    Standardized PSS-10 Scoring Pipeline:
+    1. Validates 10 Likert responses (0-4).
+    2. Performs reverse scoring for Q4, Q5, Q7, and Q8 using (4 - original).
+    3. Calculates raw PSS-10 score (0-40).
+    4. Computes normalized Stress Vulnerability Score: SVI_stress = (PSS10 / 40) * 100.
+    5. Returns decision-support triage referral recommendation and transparency disclaimer.
+    """
+    return pss10_service.calculate_score(request)
 

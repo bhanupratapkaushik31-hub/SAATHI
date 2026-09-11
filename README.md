@@ -131,3 +131,43 @@ Access the **SIH Evaluator Demo Center** via the portal navigation:
 ### PS 26094 Longitudinal Trajectory Demo:
 - **14-Day Trajectory Escalation**: Follow `CASE-20481` (Sunita Devi) as social boycott triggers acute distress velocity spikes (+27.5 pts), Early Warning alerts, counsellor SLA tracking, and post-intervention stabilization.
 
+---
+
+## 7. Standardized Perceived Stress Scale (PSS-10) & Stress Vulnerability Index (SVI)
+
+SAATHI incorporates the **Perceived Stress Scale–10 (PSS-10)** as the standardized, validated questionnaire foundation of the Stress Vulnerability Index (SVI) for decision-support and multi-agency triage.
+
+### 7.1 Questionnaire & Likert Response Scale
+The PSS-10 comprises 10 items assessing perceived unpredictability, uncontrollability, and psychological overload over the past month. Each item is answered on a standardized 5-point Likert scale:
+- **Never** = 0
+- **Almost Never** = 1
+- **Sometimes** = 2
+- **Fairly Often** = 3
+- **Very Often** = 4
+
+### 7.2 Normal and Reverse-Scoring Procedure
+- **Normally Scored Items (6 items)**: Q1, Q2, Q3, Q6, Q9, Q10.
+- **Reverse-Scored Items (4 items)**: Q4, Q5, Q7, Q8. Positively worded items reflecting perceived coping and control are reverse-scored using:
+  $$\text{Reverse Score} = 4 - \text{Original Score}$$
+
+### 7.3 Raw PSS-10 Score Sum (0–40)
+$$\text{PSS10} = Q1 + Q2 + Q3 + (4-Q4) + (4-Q5) + Q6 + (4-Q7) + (4-Q8) + Q9 + Q10$$
+
+### 7.4 Normalized Stress Vulnerability Score (0–100)
+For standardized downstream triage and intuitive multi-agency visualization, the raw PSS-10 score is normalized to a 0–100 scale:
+$$\text{SVI}_{\text{stress}} = \left(\frac{\text{PSS10}}{40}\right) \times 100$$
+*Example: A raw PSS-10 score of 32 yields a normalized Stress Vulnerability Score of 80.0.*
+
+### 7.5 Perceived Stress Tiers
+- **Low Perceived Stress**: 0–13 (SVI 0.0–32.5) — Community support & routine follow-up.
+- **Moderate Perceived Stress**: 14–26 (SVI 35.0–65.0) — Dedicated caseworker review.
+- **High Perceived Stress**: 27–40 (SVI 67.5–100.0) — Priority trauma PFA & multi-agency escalation.
+
+### 7.6 Standardized Methodology Statement
+> *"SAATHI uses PSS-10 as a standardized perceived-stress assessment. The raw PSS-10 score (0–40) is calculated using the standard reverse-scoring procedure and normalized to a 0–100 perceived-stress score for easier visualization and downstream decision-support. This score is one component of the proposed Stress Vulnerability Assessment and is not itself a clinical diagnosis. The broader SVI framework can incorporate additional validated trauma and distress indicators and must be validated before clinical or operational deployment."*
+
+### 7.7 Clinical Decision-Support Disclaimers
+1. **Perceived Stress Only**: PSS-10 quantifies perceived stress and is **NOT** a clinical or psychiatric diagnostic test for PTSD, major depressive disorder, acute trauma, or suicide risk.
+2. **Contextual Signals**: AI-derived acoustic prosody, speech tempo, and emotional markers are presented strictly as **contextual observations** to assist human caseworkers, never as diagnostic determinations.
+3. **Human-in-the-Loop Triage**: All statutory, protective, legal, and mental health interventions are reviewed and validated by human caseworkers.
+
