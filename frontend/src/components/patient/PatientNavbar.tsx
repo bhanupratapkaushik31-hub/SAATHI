@@ -24,13 +24,13 @@ export const PatientNavbar: React.FC<Props> = ({
   const [showExitModal, setShowExitModal] = useState(false);
 
   const patientNavItems = [
-    { id: 'home', label: 'Home', icon: Heart },
-    { id: 'first-contact', label: 'Condition Assessment', icon: Sparkles },
-    { id: 'support-home', label: 'Get Support', icon: HelpCircle },
-    { id: 'voice', label: 'Talk', icon: Mic },
-    { id: 'chat', label: 'Chat', icon: MessageSquare },
-    { id: 'case', label: 'My Case & Score', icon: FileText },
-    { id: 'demo', label: 'Demo Center', icon: Activity },
+    { id: 'home', label: t('navHome', 'Home'), icon: Heart },
+    { id: 'first-contact', label: t('navAssessment', 'Condition Assessment'), icon: Sparkles },
+    { id: 'support-home', label: t('navGetSupport', 'Get Support'), icon: HelpCircle },
+    { id: 'voice', label: t('navTalk', 'Talk'), icon: Mic },
+    { id: 'chat', label: t('navChat', 'Chat'), icon: MessageSquare },
+    { id: 'case', label: t('navCaseScore', 'My Case & Score'), icon: FileText },
+    { id: 'demo', label: t('navDemoCenter', 'Demo Center'), icon: Activity },
   ];
 
   return (
@@ -40,7 +40,7 @@ export const PatientNavbar: React.FC<Props> = ({
         <div className="flex items-center gap-3">
           <span className="font-semibold flex items-center gap-1.5 text-teal-200">
             <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
-            NATIONAL ATROCITY VICTIM SUPPORT & MENTAL WELL-BEING HELPLINE
+            {t('victimHelplineBanner', 'NATIONAL ATROCITY VICTIM SUPPORT & MENTAL WELL-BEING HELPLINE')}
           </span>
         </div>
         <div className="flex items-center gap-4 text-xs font-medium">
@@ -122,7 +122,7 @@ export const PatientNavbar: React.FC<Props> = ({
               >
                 <User className="w-3.5 h-3.5 text-teal-700" />
                 <span>
-                  {isAuthenticated ? (currentPatient?.fullName.split(' ')[0] || 'Profile') : 'Citizen Login'}
+                  {isAuthenticated ? (currentPatient?.fullName.split(' ')[0] || t('navLoginProfile', 'Profile')) : t('navLoginProfile', 'Citizen Login')}
                 </span>
                 {isAuthenticated && (
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ml-0.5" title="Emergency Contact Active" />
@@ -136,7 +136,7 @@ export const PatientNavbar: React.FC<Props> = ({
                 title="Immediate Crisis & Police Assistance"
               >
                 <PhoneCall className="w-3.5 h-3.5 animate-bounce" />
-                <span className="hidden sm:inline">Emergency Help</span>
+                <span className="hidden sm:inline">{t('navEmergency', 'Emergency Help')}</span>
                 <span className="font-mono text-xs">14566</span>
               </button>
 
@@ -159,11 +159,11 @@ export const PatientNavbar: React.FC<Props> = ({
               {/* Quick Safe Exit */}
               <button
                 onClick={() => setShowExitModal(true)}
-                title="Instantly exit to google.com for safe browsing"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-100 hover:bg-rose-50 text-rose-700 border border-slate-200 hover:border-rose-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                title="Quickly exit to a neutral search engine"
+                className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-rose-50 text-rose-700 border border-slate-200 hover:border-rose-200 rounded-xl text-xs font-bold transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Safe Exit</span>
+                <span className="hidden md:inline">{t('navSafeExit', 'Safe Exit')}</span>
               </button>
 
             </div>

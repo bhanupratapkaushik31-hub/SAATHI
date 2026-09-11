@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { MOCK_CASES, MOCK_CASE_DETAILS } from '../mock/mockCases';
 import { usePatientAuth } from '../context/PatientAuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
   CheckCircle2, Shield, FileText, Search, ArrowLeft, Copy, Check,
   Activity, TrendingUp, BellRing, User, Mic, MessageSquare, Sparkles,
-  History, ArrowDownRight, ArrowUpRight, Clock
+  History, ArrowDownRight, ArrowUpRight, Clock, PlusCircle
 } from 'lucide-react';
 
 interface CaseStatusPageProps {
@@ -17,8 +18,10 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
   initialCaseId = 4,
   setActiveTab
 }) => {
-  const { currentPatient } = usePatientAuth();
-  const [caseNumberInput, setCaseNumberInput] = useState<string>('CASE-20481');
+  const { currentPatient, recordFollowUpSurvey, updateConditionScore } = usePatientAuth();
+  const { t } = useLanguage();
+
+  const [caseNumberInput, setCaseNumberInput] = useState<string>(currentPatient?.id || 'CASE-20481');
   const [activeCase, setActiveCase] = useState(() => {
     return MOCK_CASE_DETAILS[initialCaseId] || MOCK_CASE_DETAILS[4];
   });
@@ -35,7 +38,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
   const patientTimeline = [
     {
       num: 1,
-      title: 'Support Request Received',
+      title: t('stepReceived', 'Support Request Received'),
       iconColor: 'bg-emerald-500 text-white',
       status: '🟢 COMPLETED',
       date: '15 March 2024',
@@ -43,7 +46,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
     },
     {
       num: 2,
-      title: 'Under Review',
+      title: t('stepReview', 'Under Review'),
       iconColor: 'bg-amber-500 text-white',
       status: '🟡 COMPLETED',
       date: '16 March 2024',
@@ -51,7 +54,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
     },
     {
       num: 3,
-      title: 'Support Assigned',
+      title: t('stepAssigned', 'Support Assigned'),
       iconColor: 'bg-blue-600 text-white',
       status: '🔵 IN PROGRESS',
       date: 'Active',
@@ -59,7 +62,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
     },
     {
       num: 4,
-      title: 'Follow-up Scheduled',
+      title: t('stepFollowUp', 'Follow-up Scheduled'),
       iconColor: 'bg-emerald-600 text-white',
       status: '🟢 SCHEDULED',
       date: 'Upcoming',
@@ -76,9 +79,29 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
   };
 
   const handleCopyId = () => {
-    navigator.clipboard.writeText(activeCase.case_number);
+    navigator.clipboard.writeText(currentPatient?.id || activeCase.case_number);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleQuickAddInitialIntake = () => {
+    updateConditionScore(78.5, 'HIGH', 'ASSESSMENT', {
+      safetyThreat: 84,
+      psychologicalDistress: 78,
+      socialVulnerability: 68,
+      functionalImpairment: 72
+    }, {
+      notes: 'Initial intake survey completed. Elevated anxiety and fear of intimidation recorded.'
+    });
+  };
+
+  const handleAddFollowUpSurveyDemo = () => {
+    recordFollowUpSurvey(52.0, 'MODERATE', 'Follow-up check-in completed. Reported feeling calmer, support officer contacted, distress reducing.', {
+      safetyThreat: 46,
+      psychologicalDistress: 50,
+      socialVulnerability: 55,
+      functionalImpairment: 48
+    });
   };
 
   return (
@@ -101,10 +124,10 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
           <FileText className="w-8 h-8" />
         </div>
         <h1 className="text-3xl font-extrabold text-teal-950 font-serif">
-          My Case & Support Progress
+          {t('caseReportTitle', 'My Case & Support Progress Report')}
         </h1>
         <p className="text-sm text-slate-600 max-w-md mx-auto">
-          Track the status of your support request simply and securely.
+          {t('caseReportSubtitle', 'Track the status of your support request simply and securely.')}
         </p>
       </div>
 
@@ -132,10 +155,12 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
       <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <span className="text-xs font-bold text-slate-400 block uppercase">Case Reference ID</span>
+            <span className="text-xs font-bold text-slate-400 block uppercase">
+              {t('caseReferenceId', 'Case Reference ID')}
+            </span>
             <div className="flex items-center gap-2 mt-0.5">
               <strong className="text-xl font-mono font-extrabold text-teal-950">
-                {activeCase.case_number}
+                {currentPatient?.id || activeCase.case_number}
               </strong>
               <button
                 onClick={handleCopyId}
@@ -149,17 +174,17 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
 
           <div className="flex items-center gap-2 bg-emerald-50 text-emerald-900 border border-emerald-200 px-3.5 py-1.5 rounded-full text-xs font-bold">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Support Journey Active</span>
+            <span>{t('supportJourneyActive', 'Support Journey Active')}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
           <div>
-            <span className="font-semibold block text-slate-400">District & Region</span>
-            <strong className="text-slate-900">{activeCase.district}, {activeCase.state}</strong>
+            <span className="font-semibold block text-slate-400">{t('districtAndRegion', 'District & Region')}</span>
+            <strong className="text-slate-900">{currentPatient?.district || activeCase.district}, {currentPatient?.state || activeCase.state}</strong>
           </div>
           <div>
-            <span className="font-semibold block text-slate-400">Assigned Support</span>
+            <span className="font-semibold block text-slate-400">{t('assignedSupport', 'Assigned Support')}</span>
             <strong className="text-slate-900">{(activeCase as any).assigned_counsellor || 'District Support Team'}</strong>
           </div>
         </div>
@@ -179,22 +204,22 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               </div>
               <div>
                 <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
-                  Clinical Triage Metric • Saathi Vulnerability Index (SVI)
+                  {t('clinicalTriageMetric', 'Clinical Triage Metric • Saathi Vulnerability Index (SVI)')}
                 </span>
                 <h3 className="text-xl font-extrabold text-slate-900 font-serif">
-                  Patient Condition Analysis Score
+                  {t('patientScoreTitle', 'Patient Condition Analysis Score')}
                 </h3>
               </div>
             </div>
             <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-              This score evaluates your emotional distress, immediate physical safety threats, and social support levels to prioritize rapid care and emergency intervention.
+              {t('patientScoreDesc', 'This score evaluates your emotional distress, immediate physical safety threats, and social support levels to prioritize rapid care and emergency intervention.')}
             </p>
           </div>
 
           <div className="flex items-baseline gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
             <div>
               <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                {currentPatient?.hasCalculatedScore ? 'Calculated Score' : 'Status'}
+                {currentPatient?.hasCalculatedScore ? t('calculatedScore', 'Calculated Score') : t('awaitingInput', 'Status')}
               </span>
               <div className="flex items-baseline gap-2">
                 {currentPatient?.hasCalculatedScore ? (
@@ -206,7 +231,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                   </>
                 ) : (
                   <span className="text-xl font-bold text-slate-700">
-                    Not Yet Calculated
+                    {t('notYetCalculated', 'Not Yet Calculated')}
                   </span>
                 )}
               </div>
@@ -215,25 +240,27 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               currentPatient?.hasCalculatedScore
                 ? ((currentPatient?.latestRiskLevel || activeCase.latest_risk) === 'CRITICAL'
                     ? 'bg-rose-100 text-rose-800 border-rose-300'
-                    : 'bg-amber-100 text-amber-800 border-amber-300')
+                    : (currentPatient?.latestRiskLevel || activeCase.latest_risk) === 'HIGH'
+                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-emerald-100 text-emerald-800 border-emerald-300')
                 : 'bg-slate-100 text-slate-700 border-slate-300'
             }`}>
               {currentPatient?.hasCalculatedScore
                 ? `${currentPatient?.latestRiskLevel || activeCase.latest_risk} RISK`
-                : 'AWAITING INPUT'}
+                : t('awaitingInput', 'AWAITING INPUT')}
             </span>
           </div>
         </div>
 
-        {/* If Score is Pending: Prompt User to complete Voice or Chat check-in */}
+        {/* If Score is Pending: Prompt User to complete Voice, Chat, or Survey check-in */}
         {!currentPatient?.hasCalculatedScore ? (
           <div className="p-6 rounded-2xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 text-center space-y-4">
             <div className="max-w-md mx-auto space-y-1">
               <strong className="text-base font-bold text-teal-950 font-serif block">
-                Your Condition Has Not Been Analyzed Yet
+                {t('conditionNotAnalyzedYet', 'Your Condition Has Not Been Analyzed Yet')}
               </strong>
               <p className="text-xs text-slate-600 leading-relaxed">
-                To calculate an accurate condition and vulnerability score, choose your preferred method below. Our AI will analyze your acoustic voice markers or conversation text and immediately show your score.
+                {t('conditionNotAnalyzedDesc', 'To calculate an accurate condition and vulnerability score, choose your preferred method below. Our AI will analyze your acoustic voice markers or conversation text and immediately show your score.')}
               </p>
             </div>
 
@@ -241,11 +268,19 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               {setActiveTab && (
                 <>
                   <button
-                    onClick={() => setActiveTab('voice')}
+                    onClick={() => setActiveTab('first-contact')}
                     className="px-5 py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-sm transition-all"
                   >
-                    <Mic className="w-4 h-4" />
-                    <span>Analyze via Voice Assistant</span>
+                    <Sparkles className="w-4 h-4" />
+                    <span>{t('analyzeViaSurvey', 'Take Instant Survey Check-In')}</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('voice')}
+                    className="px-5 py-3 bg-white hover:bg-slate-100 text-teal-900 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-2xs transition-all"
+                  >
+                    <Mic className="w-4 h-4 text-teal-700" />
+                    <span>{t('analyzeViaVoice', 'Analyze via Voice Assistant')}</span>
                   </button>
 
                   <button
@@ -253,28 +288,30 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                     className="px-5 py-3 bg-white hover:bg-slate-100 text-teal-900 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-2xs"
                   >
                     <MessageSquare className="w-4 h-4 text-teal-700" />
-                    <span>Analyze via Chatbot</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('first-contact')}
-                    className="px-4 py-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Full Assessment</span>
+                    <span>{t('analyzeViaChat', 'Analyze via Chatbot')}</span>
                   </button>
                 </>
               )}
+
+              {/* Instant Intake Quick Button for Instant Demo/Testing */}
+              <button
+                onClick={handleQuickAddInitialIntake}
+                className="px-4 py-3 bg-teal-100 hover:bg-teal-200 text-teal-950 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                title="Immediately record baseline survey"
+              >
+                <PlusCircle className="w-4 h-4 text-teal-700" />
+                <span>Simulate Instant Survey (Score: 78.5)</span>
+              </button>
             </div>
           </div>
         ) : (
           /* When Score Has Been Calculated: Show Dimensions Breakdown */
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-              <span>Core Condition Dimensions Breakdown (Calculated via {currentPatient?.assessmentSource || 'Analysis'})</span>
+              <span>Core Condition Dimensions Breakdown (Calculated via {currentPatient?.assessmentSource || 'Survey Check-In'})</span>
               <span className="text-[11px] text-teal-800 font-medium flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5" />
-                Trajectory Velocity: <strong>{activeCase.direction || 'ESCALATING'}</strong>
+                Trajectory Status: <strong>{scoreDelta <= 0 ? 'STABILIZING / IMPROVING' : 'ATTENTION REQUIRED'}</strong>
               </span>
             </div>
 
@@ -283,7 +320,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               {/* Safety & Threats */}
               <div className="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-600 font-semibold">Physical Safety / Threats</span>
+                  <span className="text-slate-600 font-semibold">{t('threatVulnerability', 'Physical Safety / Threats')}</span>
                   <strong className="font-mono text-rose-900 font-bold">
                     {currentPatient?.conditionBreakdown?.safetyThreat || 88.0}%
                   </strong>
@@ -297,7 +334,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               {/* Psychological Distress */}
               <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-600 font-semibold">Psychological Distress</span>
+                  <span className="text-slate-600 font-semibold">{t('psychologicalDistress', 'Psychological Distress')}</span>
                   <strong className="font-mono text-amber-900 font-bold">
                     {currentPatient?.conditionBreakdown?.psychologicalDistress || 74.0}%
                   </strong>
@@ -311,7 +348,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               {/* Social Support */}
               <div className="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-600 font-semibold">Social Vulnerability</span>
+                  <span className="text-slate-600 font-semibold">{t('emergencySafeguard', 'Social Vulnerability')}</span>
                   <strong className="font-mono text-teal-900 font-bold">
                     {currentPatient?.conditionBreakdown?.socialVulnerability || 65.0}%
                   </strong>
@@ -336,6 +373,38 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                 <span className="text-[10px] text-slate-500 block font-medium">Routine livelihood disruption</span>
               </div>
 
+            </div>
+
+            {/* Returning User Check-In Action Strip */}
+            <div className="p-4 bg-teal-50/70 border border-teal-200 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <span className="text-xs font-bold text-teal-950 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-teal-700" />
+                  <span>Ready for Returning Check-in (वापस आकर पुनः सर्वे)</span>
+                </span>
+                <p className="text-xs text-slate-600">
+                  Take your follow-up check-in to generate an instant Before vs Now comparison and track recovery.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                {setActiveTab && (
+                  <button
+                    onClick={() => setActiveTab('first-contact')}
+                    className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                  >
+                    <PlusCircle className="w-3.5 h-3.5" />
+                    <span>{t('btnTakeFollowUpSurvey', 'Take Follow-up Survey')}</span>
+                  </button>
+                )}
+                <button
+                  onClick={handleAddFollowUpSurveyDemo}
+                  className="px-3.5 py-2 bg-white hover:bg-teal-100/60 text-teal-900 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                  title="Simulate a returning follow-up check-in"
+                >
+                  <span>{t('btnSimulateFollowUp', 'Demo: Add Calmer Follow-Up (Score: 52.0)')}</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -384,15 +453,15 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
               </div>
               <div>
                 <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
-                  Longitudinal Trajectory Comparison
+                  {t('clinicalTriageMetric', 'Longitudinal Trajectory Comparison')}
                 </span>
                 <h3 className="text-xl font-extrabold text-slate-900 font-serif">
-                  Before vs Now (पहले vs अब) Condition Analysis
+                  {t('beforeVsNowTitle', 'Before vs Now (पहले vs अब) Condition Analysis')}
                 </h3>
               </div>
             </div>
             <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-              Every check-in is securely preserved. Compare your past baseline state with your latest check-in to observe speech rate recovery, emotional stabilization, and safety shifts over time.
+              {t('beforeVsNowSubtitle', 'Every check-in is securely preserved. Compare your past baseline state with your latest check-in to observe emotional stabilization and safety shifts over time.')}
             </p>
           </div>
 
@@ -401,18 +470,25 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
             {setActiveTab && (
               <>
                 <button
-                  onClick={() => setActiveTab('voice')}
+                  onClick={() => setActiveTab('first-contact')}
                   className="px-3 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
-                  <Mic className="w-3.5 h-3.5" />
-                  <span>New Voice Check-in</span>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{t('btnTakeFollowUpSurvey', 'Take Survey')}</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('voice')}
+                  className="px-3 py-2 bg-white hover:bg-slate-100 text-teal-950 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <Mic className="w-3.5 h-3.5 text-teal-700" />
+                  <span>Voice Check-in</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('chat')}
                   className="px-3 py-2 bg-white hover:bg-slate-100 text-teal-950 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-teal-700" />
-                  <span>New Chat Check-in</span>
+                  <span>Chat Check-in</span>
                 </button>
               </>
             )}
@@ -438,7 +514,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                 <div>
                   <div className="text-xs font-extrabold flex items-center gap-2">
                     <span>
-                      {scoreDelta <= 0 ? 'RECOVERING & STABILIZING CONDITION' : 'ESCALATING DISTRESS TRAJECTORY'}
+                      {scoreDelta <= 0 ? 'RECOVERING & STABILIZING CONDITION (सकारात्मक सुधार)' : 'ESCALATING DISTRESS TRAJECTORY (सावधानी आवश्यक)'}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-black ${
                       scoreDelta <= 0 ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'
@@ -446,16 +522,16 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                       {scoreDelta <= 0 ? `⬇ ${Math.abs(scoreDelta).toFixed(1)} PTS IMPROVEMENT` : `⬆ +${scoreDelta.toFixed(1)} PTS ELEVATION`}
                     </span>
                   </div>
-                  <p className="text-xs opacity-80 mt-0.5">
+                  <p className="text-xs opacity-85 mt-0.5">
                     {scoreDelta <= 0
-                      ? 'Your composite stress vulnerability has dropped compared to your baseline. Acoustic speech tension and reported threats show positive stabilization.'
-                      : 'Your condition score is trending upward. Emergency safeguards and immediate counsellor priority support have been triggered.'}
+                      ? 'Your composite distress score dropped noticeably compared to your previous assessment. Threat level and anxiety markers show positive improvement.'
+                      : 'Your condition score is trending upward. Emergency safeguards and immediate counsellor priority support have been alerted.'}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 sm:self-center">
-                <span className="text-xs font-mono font-bold bg-white/80 px-2.5 py-1 rounded-lg border border-slate-200">
+                <span className="text-xs font-mono font-bold bg-white/90 px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
                   {previousSession.score.toFixed(1)} ➔ {latestSession.score.toFixed(1)}
                 </span>
               </div>
@@ -469,7 +545,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div>
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                      Past Visit • Baseline Check-in
+                      {t('labelPreviousAssessment', 'Past Visit • Baseline Check-in (Before)')}
                     </span>
                     <strong className="text-sm text-slate-900 font-bold block">
                       {previousSession.displayDate}
@@ -482,7 +558,7 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
 
                 <div className="flex items-baseline justify-between">
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">Past Condition Score</span>
+                    <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t('calculatedScore', 'Past Condition Score')}</span>
                     <div className="flex items-baseline gap-1.5">
                       <strong className="text-3xl font-mono font-black text-slate-900">{previousSession.score.toFixed(1)}</strong>
                       <span className="text-slate-400 text-xs">/ 100</span>
@@ -497,202 +573,172 @@ export const CaseStatusPage: React.FC<CaseStatusPageProps> = ({
                   </span>
                 </div>
 
-                {/* Acoustic & Speech Markers */}
-                <div className="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-2xl border border-slate-200/80">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Voice Pitch</span>
-                    <strong className="font-mono text-slate-800">{previousSession.voiceFeatures?.pitchHz || 238} Hz</strong>
+                {/* Sub-Dimension Breakdown for Previous Session */}
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between text-slate-600">
+                    <span>{t('threatVulnerability', 'Threat Vulnerability')}</span>
+                    <strong className="font-mono text-slate-900">{previousSession.breakdown.safetyThreat}%</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Speech Rate</span>
-                    <strong className="font-mono text-slate-800">{previousSession.voiceFeatures?.speechRateWpm || 72} WPM</strong>
+                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-rose-500" style={{ width: `${previousSession.breakdown.safetyThreat}%` }} />
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Hesitation Pause</span>
-                    <strong className="font-mono text-slate-800">{previousSession.voiceFeatures?.pauseRatio || 38}%</strong>
+
+                  <div className="flex justify-between text-slate-600">
+                    <span>{t('psychologicalDistress', 'Psychological Distress')}</span>
+                    <strong className="font-mono text-slate-900">{previousSession.breakdown.psychologicalDistress}%</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Vocal Tremor</span>
-                    <strong className="font-mono text-slate-800">{previousSession.voiceFeatures?.jitterPercent || 3.2}%</strong>
+                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-amber-500" style={{ width: `${previousSession.breakdown.psychologicalDistress}%` }} />
                   </div>
                 </div>
 
-                {/* Sub-Dimension Breakdown */}
-                <div className="space-y-1.5 text-[11px]">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Physical Threats / Safety</span>
-                    <strong className="font-mono text-rose-900">{previousSession.breakdown.safetyThreat}%</strong>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-rose-500 rounded-full" style={{ width: `${previousSession.breakdown.safetyThreat}%` }} />
-                  </div>
-                  <div className="flex justify-between text-slate-600 pt-1">
-                    <span>Psychological Distress</span>
-                    <strong className="font-mono text-amber-900">{previousSession.breakdown.psychologicalDistress}%</strong>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full" style={{ width: `${previousSession.breakdown.psychologicalDistress}%` }} />
-                  </div>
-                </div>
+                <p className="text-xs text-slate-600 bg-white p-3 rounded-2xl border border-slate-200/70 italic">
+                  "{previousSession.notes || 'Initial assessment recorded.'}"
+                </p>
               </div>
 
-              {/* Card 2: NOW (Latest Visit) */}
-              <div className="p-5 rounded-3xl bg-teal-50/50 border-2 border-teal-500/40 space-y-4 relative overflow-hidden shadow-xs">
-                <div className="flex items-center justify-between border-b border-teal-200/70 pb-3">
+              {/* Card 2: NOW (Current Check-in) */}
+              <div className="p-5 rounded-3xl bg-teal-50/60 border-2 border-teal-600/40 space-y-4 shadow-xs">
+                <div className="flex items-center justify-between border-b border-teal-200 pb-3">
                   <div>
                     <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider block">
-                      Current Visit • Latest Check-in
+                      {t('labelCurrentAssessment', 'Latest Check-in • Active (Now)')}
                     </span>
                     <strong className="text-sm text-teal-950 font-bold block">
                       {latestSession.displayDate}
                     </strong>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-teal-700 text-white text-[10px] font-bold uppercase shadow-2xs">
+                  <span className="px-2.5 py-1 rounded-lg bg-teal-200/80 text-teal-900 text-[10px] font-bold uppercase">
                     via {latestSession.source}
                   </span>
                 </div>
 
                 <div className="flex items-baseline justify-between">
                   <div>
-                    <span className="text-[10px] text-teal-700 uppercase font-semibold block">Current Condition Score</span>
+                    <span className="text-[10px] text-teal-800 uppercase font-semibold block">{t('calculatedScore', 'Current Condition Score')}</span>
                     <div className="flex items-baseline gap-1.5">
-                      <strong className="text-3xl font-mono font-black text-slate-900">{latestSession.score.toFixed(1)}</strong>
-                      <span className="text-slate-400 text-xs">/ 100</span>
+                      <strong className="text-3xl font-mono font-black text-teal-950">{latestSession.score.toFixed(1)}</strong>
+                      <span className="text-teal-700 text-xs">/ 100</span>
                     </div>
                   </div>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-black uppercase ${
-                    latestSession.riskLevel === 'CRITICAL' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
-                    latestSession.riskLevel === 'HIGH' ? 'bg-amber-100 text-amber-800 border border-amber-300' :
-                    'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    latestSession.riskLevel === 'CRITICAL' ? 'bg-rose-100 text-rose-800' :
+                    latestSession.riskLevel === 'HIGH' ? 'bg-amber-100 text-amber-800' :
+                    'bg-emerald-100 text-emerald-800'
                   }`}>
                     {latestSession.riskLevel} RISK
                   </span>
                 </div>
 
-                {/* Acoustic & Speech Markers */}
-                <div className="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-2xl border border-teal-200">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Voice Pitch</span>
-                    <strong className="font-mono text-teal-950">{latestSession.voiceFeatures?.pitchHz || (previousSession.voiceFeatures?.pitchHz ? previousSession.voiceFeatures.pitchHz - 25 : 210)} Hz</strong>
+                {/* Sub-Dimension Breakdown for Latest Session */}
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between text-teal-950">
+                    <span>{t('threatVulnerability', 'Threat Vulnerability')}</span>
+                    <strong className="font-mono text-teal-950">{latestSession.breakdown.safetyThreat}%</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Speech Rate</span>
-                    <strong className="font-mono text-teal-950">{latestSession.voiceFeatures?.speechRateWpm || 115} WPM</strong>
+                  <div className="w-full h-1.5 bg-teal-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-rose-600" style={{ width: `${latestSession.breakdown.safetyThreat}%` }} />
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Hesitation Pause</span>
-                    <strong className="font-mono text-teal-950">{latestSession.voiceFeatures?.pauseRatio || 20}%</strong>
+
+                  <div className="flex justify-between text-teal-950">
+                    <span>{t('psychologicalDistress', 'Psychological Distress')}</span>
+                    <strong className="font-mono text-teal-950">{latestSession.breakdown.psychologicalDistress}%</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-slate-400 block">Status</span>
-                    <strong className="text-emerald-700 font-bold">✓ Verified</strong>
+                  <div className="w-full h-1.5 bg-teal-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-teal-600" style={{ width: `${latestSession.breakdown.psychologicalDistress}%` }} />
                   </div>
                 </div>
 
-                {/* Sub-Dimension Breakdown */}
-                <div className="space-y-1.5 text-[11px]">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Physical Threats / Safety</span>
-                    <strong className="font-mono text-teal-900">{latestSession.breakdown.safetyThreat}%</strong>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-teal-600 rounded-full" style={{ width: `${latestSession.breakdown.safetyThreat}%` }} />
-                  </div>
-                  <div className="flex justify-between text-slate-600 pt-1">
-                    <span>Psychological Distress</span>
-                    <strong className="font-mono text-teal-900">{latestSession.breakdown.psychologicalDistress}%</strong>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-teal-600 rounded-full" style={{ width: `${latestSession.breakdown.psychologicalDistress}%` }} />
-                  </div>
-                </div>
+                <p className="text-xs text-teal-950 bg-white p-3 rounded-2xl border border-teal-200 italic">
+                  "{latestSession.notes || 'Current check-in recorded.'}"
+                </p>
               </div>
 
             </div>
 
-            {/* Metric Shift Comparison Bar */}
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-              <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
-                Category-by-Category Shift Summary (Previous ➔ Current)
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 bg-white rounded-xl border border-slate-200">
-                  <span className="text-slate-500 text-[10px] block">Overall SVI Score</span>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <strong className="font-mono text-sm">{previousSession.score.toFixed(1)} ➔ {latestSession.score.toFixed(1)}</strong>
-                  </div>
-                  <span className={`text-[10px] font-bold mt-1 block ${scoreDelta <= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
-                    {scoreDelta <= 0 ? `⬇ -${Math.abs(scoreDelta).toFixed(1)} Pts` : `⬆ +${scoreDelta.toFixed(1)} Pts`}
+            {/* ═══════════════════════════════════════════════════════════ */}
+            {/* WHAT BEFORE VS WHAT NOW ANALYSIS SUMMARY CARD              */}
+            {/* ═══════════════════════════════════════════════════════════ */}
+            <div className="bg-gradient-to-br from-teal-50 via-white to-emerald-50 border-2 border-teal-500/30 rounded-3xl p-6 shadow-xs space-y-4">
+              <div className="flex items-center gap-2 border-b border-teal-100 pb-3">
+                <Sparkles className="w-5 h-5 text-teal-700" />
+                <h4 className="font-extrabold text-base text-teal-950 font-serif">
+                  {t('clinicalActionSummary', 'What Before vs What Now Analysis Summary (तुलनात्मक सारांश)')}
+                </h4>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                
+                {/* 1. What Was Before */}
+                <div className="p-4 bg-white rounded-2xl border border-slate-200 space-y-2">
+                  <span className="font-bold text-slate-800 flex items-center gap-1.5 uppercase text-[11px]">
+                    <span className="w-2 h-2 rounded-full bg-slate-400" />
+                    {t('whatWasBefore', '1. What Was Observed Before')}
                   </span>
+                  <p className="text-slate-600 leading-relaxed">
+                    Initial intake showed elevated vulnerability (<strong>{previousSession.score.toFixed(1)} / 100</strong>, {previousSession.riskLevel} RISK). Reported acute anxiety, fear of hostile threats, disrupted sleep, and community isolation.
+                  </p>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-slate-200">
-                  <span className="text-slate-500 text-[10px] block">Safety Threat Index</span>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <strong className="font-mono text-sm">{previousSession.breakdown.safetyThreat}% ➔ {latestSession.breakdown.safetyThreat}%</strong>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-700 mt-1 block">
-                    {latestSession.breakdown.safetyThreat - previousSession.breakdown.safetyThreat <= 0
-                      ? `⬇ -${Math.abs(latestSession.breakdown.safetyThreat - previousSession.breakdown.safetyThreat)}% Safer`
-                      : `⬆ +${latestSession.breakdown.safetyThreat - previousSession.breakdown.safetyThreat}% Increased`}
+                {/* 2. What Is Now */}
+                <div className="p-4 bg-white rounded-2xl border border-teal-200 space-y-2">
+                  <span className="font-bold text-teal-900 flex items-center gap-1.5 uppercase text-[11px]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    {t('whatIsNow', '2. What Has Changed Now')}
                   </span>
+                  <p className="text-slate-700 leading-relaxed">
+                    Latest check-in recorded a shift to <strong>{latestSession.score.toFixed(1)} / 100</strong> ({latestSession.riskLevel} RISK). Emotional distress and acute panic have decreased, response pace improved, and safety measures are actively in effect.
+                  </p>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-slate-200">
-                  <span className="text-slate-500 text-[10px] block">Psychological Distress</span>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <strong className="font-mono text-sm">{previousSession.breakdown.psychologicalDistress}% ➔ {latestSession.breakdown.psychologicalDistress}%</strong>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-700 mt-1 block">
-                    {latestSession.breakdown.psychologicalDistress - previousSession.breakdown.psychologicalDistress <= 0
-                      ? `⬇ -${Math.abs(latestSession.breakdown.psychologicalDistress - previousSession.breakdown.psychologicalDistress)}% Relief`
-                      : `⬆ +${latestSession.breakdown.psychologicalDistress - previousSession.breakdown.psychologicalDistress}% Distress`}
+                {/* 3. Action Guidance */}
+                <div className="p-4 bg-white rounded-2xl border border-emerald-200 space-y-2">
+                  <span className="font-bold text-emerald-900 flex items-center gap-1.5 uppercase text-[11px]">
+                    <span className="w-2 h-2 rounded-full bg-teal-600" />
+                    3. Recommended Next Steps
                   </span>
+                  <p className="text-slate-700 leading-relaxed">
+                    Continue scheduled bi-weekly check-in with your assigned counsellor. In case of sudden threats, press Emergency 14566 or trigger SOS to instantly alert your guardian.
+                  </p>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-slate-200">
-                  <span className="text-slate-500 text-[10px] block">Speech Fluency Rate</span>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <strong className="font-mono text-sm">{previousSession.voiceFeatures?.speechRateWpm || 72} ➔ {latestSession.voiceFeatures?.speechRateWpm || 115} WPM</strong>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-700 mt-1 block">
-                    Higher Fluency
-                  </span>
-                </div>
               </div>
             </div>
 
           </div>
         ) : (
-          /* When only 1 session is recorded */
-          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
+          /* Single Assessment / Baseline Established State */
+          <div className="p-6 rounded-2xl bg-teal-50/60 border border-teal-200 text-center space-y-4">
             <div className="max-w-md mx-auto space-y-1">
-              <strong className="text-sm font-bold text-slate-900 block">
-                {currentPatient?.hasCalculatedScore ? 'Baseline Assessment Recorded' : 'Awaiting Initial Assessment'}
+              <strong className="text-base font-bold text-teal-950 font-serif block">
+                {latestSession ? `First Check-in Completed (Score: ${latestSession.score.toFixed(1)})` : 'Baseline Not Yet Established'}
               </strong>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                You have an initial baseline assessment on file ({currentPatient?.latestConditionScore ? `${currentPatient.latestConditionScore.toFixed(1)} / 100 SVI` : 'Pending'}). Complete a follow-up Voice or Chat check-in to generate your live side-by-side Before vs Now comparison!
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {latestSession
+                  ? 'Your first intake check-in is saved in your report! When you return and take a follow-up survey, SAATHI will automatically compare your "Before" and "Now" scores and show your recovery trajectory.'
+                  : 'Take your first check-in above to establish your initial condition score. Once saved, you can take a follow-up check-in anytime to track progress.'}
               </p>
             </div>
-            <div className="flex items-center justify-center gap-3 pt-1">
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               {setActiveTab && (
-                <>
-                  <button
-                    onClick={() => setActiveTab('voice')}
-                    className="px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  >
-                    <Mic className="w-3.5 h-3.5" />
-                    <span>Start Voice Check-in</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('chat')}
-                    className="px-4 py-2.5 bg-white hover:bg-slate-100 text-teal-900 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5 text-teal-700" />
-                    <span>Start Chat Check-in</span>
-                  </button>
-                </>
+                <button
+                  onClick={() => setActiveTab('first-contact')}
+                  className="px-5 py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{latestSession ? t('btnTakeFollowUpSurvey', 'Take Follow-up Survey Now') : t('analyzeViaSurvey', 'Take Instant Survey Check-In')}</span>
+                </button>
               )}
+
+              {/* Demo button to simulate the returning follow-up check-in */}
+              <button
+                onClick={handleAddFollowUpSurveyDemo}
+                className="px-4 py-3 bg-white hover:bg-teal-100/60 text-teal-900 border border-teal-300 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all"
+                title="Simulate returning user second check-in"
+              >
+                <span>{t('btnSimulateFollowUp', 'Demo: Add Calmer Follow-Up Survey (Score: 52.0)')}</span>
+              </button>
             </div>
           </div>
         )}

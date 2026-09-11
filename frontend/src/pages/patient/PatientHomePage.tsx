@@ -225,19 +225,19 @@ export const PatientHomePage: React.FC<Props> = ({ setActiveTab }) => {
               <Mic className="w-8 h-8 text-teal-200 group-hover:scale-110 transition-transform" />
             </div>
             <span className="px-3 py-1 bg-white/20 rounded-full text-[11px] font-bold uppercase tracking-wider text-teal-100">
-              ✓ Voice Ready
+              ✓ {t('navTalk', 'Voice Ready')}
             </span>
           </div>
           <div>
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              🗣 Speak with SAATHI
+              🗣 {t('actionTalk', 'Speak with SAATHI')}
             </h2>
             <p className="text-xs text-teal-100/90 mt-1.5 leading-relaxed">
-              Talk naturally in your mother tongue. No typing needed — we listen with care.
+              {t('actionTalkDesc', 'Talk naturally in your mother tongue. No typing needed — we listen with care.')}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs font-bold text-teal-200 group-hover:text-white pt-2">
-            <span>Start Speaking</span>
+            <span>{t('navTalk', 'Start Speaking')}</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </div>
         </button>
@@ -252,19 +252,19 @@ export const PatientHomePage: React.FC<Props> = ({ setActiveTab }) => {
               <MessageSquare className="w-7 h-7 text-teal-700 group-hover:scale-110 transition-transform" />
             </div>
             <span className="px-3 py-1 bg-teal-50 rounded-full text-[11px] font-bold text-teal-800 border border-teal-100">
-              Private Chat
+              {t('chatTitle', 'Private Chat')}
             </span>
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              💬 Gentle Chat
+              💬 {t('actionChat', 'Gentle Chat')}
             </h2>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Type at your own pace. A kind, private space to express your thoughts.
+              {t('actionChatDesc', 'Type at your own pace. A kind, private space to express your thoughts.')}
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs font-bold text-teal-700 group-hover:text-teal-900 pt-2">
-            <span>Start Chatting</span>
+            <span>{t('navChat', 'Start Chatting')}</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </div>
         </button>

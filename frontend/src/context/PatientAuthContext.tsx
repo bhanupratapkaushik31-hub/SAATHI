@@ -209,6 +209,17 @@ interface PatientAuthContextType {
       notes?: string;
     }
   ) => void;
+  recordFollowUpSurvey: (
+    score: number,
+    riskLevel?: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL',
+    notes?: string,
+    breakdown?: {
+      safetyThreat: number;
+      psychologicalDistress: number;
+      socialVulnerability: number;
+      functionalImpairment: number;
+    }
+  ) => void;
   resetConditionScore: () => void;
   logout: () => void;
   triggerEmergencyAlert: (reason?: string) => Promise<{ success: boolean; log: EmergencyAlertLog }>;
@@ -331,7 +342,23 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   ) => {
     setCurrentPatient(prev => {
-      if (!prev) return null;
+      const basePatient: PatientProfile = prev || {
+        id: 'CASE-20481',
+        fullName: 'Citizen (Instant Intake)',
+        phoneNumber: '+91 98765 43210',
+        state: 'Uttar Pradesh',
+        district: 'Varanasi',
+        preferredContactMode: 'WHATSAPP',
+        preferredLanguage: 'hi',
+        emergencyContact: {
+          name: 'Sunita Devi',
+          relationship: 'Mother',
+          phone: '+91 98111 22334'
+        },
+        autoAlertEmergencyContact: true,
+        createdAt: new Date().toISOString().split('T')[0]
+      };
+
       const finalBreakdown = breakdown || {
         safetyThreat: Math.min(100, Math.round(score * 1.05)),
         psychologicalDistress: Math.round(score),
@@ -352,11 +379,11 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
         notes: meta?.notes || (source === 'VOICE' ? 'Voice check-in complete.' : source === 'CHAT' ? 'Chat session complete.' : 'Check-in completed.')
       };
 
-      const prevHistory = prev.assessmentHistory || [];
+      const prevHistory = basePatient.assessmentHistory || [];
       const updatedHistory = [newRecord, ...prevHistory];
 
       const updatedProfile: PatientProfile = {
-        ...prev,
+        ...basePatient,
         hasCalculatedScore: true,
         latestConditionScore: score,
         latestRiskLevel: riskLevel,
@@ -374,6 +401,20 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       return updatedProfile;
     });
+  };
+
+  const recordFollowUpSurvey = (
+    score: number,
+    riskLevel: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' = 'MODERATE',
+    notes: string = 'Follow-up survey check-in after initial support.',
+    breakdown?: {
+      safetyThreat: number;
+      psychologicalDistress: number;
+      socialVulnerability: number;
+      functionalImpairment: number;
+    }
+  ) => {
+    updateConditionScore(score, riskLevel, 'ASSESSMENT', breakdown, { notes });
   };
 
   const resetConditionScore = () => {
@@ -425,6 +466,7 @@ export const PatientAuthProvider: React.FC<{ children: React.ReactNode }> = ({ c
         register,
         updateProfile,
         updateConditionScore,
+        recordFollowUpSurvey,
         resetConditionScore,
         logout,
         triggerEmergencyAlert

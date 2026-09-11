@@ -31,7 +31,7 @@ export const LandingPage: React.FC<Props> = ({
         {/* Trust Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-100/80 border border-teal-200 text-teal-900 text-xs font-bold shadow-2xs">
           <Heart className="w-4 h-4 text-teal-700 fill-teal-700" />
-          <span>Government Support & Atrocity Victim Well-being Platform</span>
+          <span>{t('trustBadge', 'Government Support & Atrocity Victim Well-being Platform • 100% Confidential')}</span>
         </div>
 
         {/* Empathy Headline */}
@@ -53,7 +53,7 @@ export const LandingPage: React.FC<Props> = ({
             className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 text-white text-base font-extrabold flex items-center justify-center gap-3 shadow-lg shadow-teal-700/25 hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer"
           >
             <Sparkles className="w-5 h-5 text-teal-200" />
-            <span>Instant Stress & Trauma Check</span>
+            <span>{t('btnInstantStressCheck', 'Instant Stress & Trauma Check')}</span>
             <ArrowRight className="w-5 h-5 text-teal-200" />
           </button>
 
@@ -63,7 +63,7 @@ export const LandingPage: React.FC<Props> = ({
             className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-teal-900 hover:bg-slate-950 text-white border border-teal-700 text-base font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
           >
             <User className="w-5 h-5 text-teal-300" />
-            <span>Emergency Profile & Login</span>
+            <span>{t('btnEmergencyProfile', 'Emergency Profile & Login')}</span>
           </button>
 
           {/* Secondary CTA: GET SUPPORT */}
@@ -71,7 +71,7 @@ export const LandingPage: React.FC<Props> = ({
             onClick={() => setActiveTab('support-home')}
             className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-teal-50/80 text-teal-900 border border-teal-200 text-base font-bold flex items-center justify-center gap-2.5 shadow-xs transition-all cursor-pointer"
           >
-            <span>{t('btnGetSupport')}</span>
+            <span>{t('btnGetSupport', 'GET SUPPORT')}</span>
           </button>
 
           {/* Tertiary CTA: CHECK MY CASE */}
@@ -80,7 +80,7 @@ export const LandingPage: React.FC<Props> = ({
             className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-base font-bold flex items-center justify-center gap-2.5 shadow-xs transition-all cursor-pointer"
           >
             <FileText className="w-5 h-5 text-slate-500" />
-            <span>{t('btnCheckCase')}</span>
+            <span>{t('btnCheckCase', 'CHECK MY CASE & REPORT')}</span>
           </button>
 
         </div>
@@ -90,14 +90,14 @@ export const LandingPage: React.FC<Props> = ({
           <div className="inline-flex flex-wrap items-center justify-center gap-3 p-3 px-6 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold shadow-2xs">
             <span className="flex items-center gap-1.5 font-bold">
               <PhoneCall className="w-4 h-4 text-rose-600 animate-pulse" />
-              In immediate danger?
+              {t('inImmediateDanger', 'In immediate danger?')}
             </span>
-            <span>Call NHAA Helpline <strong className="font-mono text-sm text-rose-700">14566</strong> or Police <strong className="font-mono text-sm text-rose-700">112</strong></span>
+            <span>{t('callHelplinesBanner', 'Call NHAA Helpline 14566 or Police 112 immediately')}</span>
             <button
               onClick={onOpenEmergency}
               className="underline font-bold hover:text-rose-800 cursor-pointer ml-1"
             >
-              Get Emergency Numbers
+              {t('getEmergencyNumbers', 'Get Emergency Numbers')}
             </button>
           </div>
         </div>
