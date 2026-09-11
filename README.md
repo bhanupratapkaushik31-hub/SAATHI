@@ -1,50 +1,83 @@
 # SAATHI (साथी)
-### AI-Powered Dynamic Mental Health Monitoring and Distress Prediction System for Victims of Atrocities
-**SIH Problem Statement**: 26094 | **Category**: Software SIH Prototype
+### AI-Powered Real-Time Stress Assessment, Dynamic Mental Health Monitoring & Distress Prediction Platform for Victims of Atrocities
+
+> **Primary SIH Problem Statement**: **26093** — *Real-Time / First-Contact Stress & Trauma Assessment & Immediate Triage*  
+> **Longitudinal Continuous Core**: **26094** — *Continuous Longitudinal Mental Health Monitoring & Distress Prediction*  
+> **Target Beneficiaries**: Complainants and victims under the SC/ST (Prevention of Atrocities) Act, 1989 and allied statutory protection frameworks.
 
 ---
 
-## 1. Project Overview & Core Positioning
+## 1. Executive Summary & Superset Architecture
 
-Victims and complainants of atrocities often experience prolonged psychological distress arising from intimidation, fear of testifying, social ostracization, legal delays, and rehabilitation challenges. Conventional grievance mechanisms (such as helpline portals) focus primarily on initial complaint registration and legal milestone tracking, leaving a critical gap in the **continuous, longitudinal monitoring of victim psychological well-being and physical safety**.
+Victims of atrocities face severe acute trauma during first contact and prolonged psychological distress throughout legal proceedings. Conventional grievance portals focus purely on complaint registration, leaving an urgent gap in **immediate first-contact triage** and **longitudinal post-incident well-being tracking**.
 
-**SAATHI** bridges this institutional gap by providing an AI-enabled, multilingual, trauma-informed, longitudinal victim well-being intelligence and early-warning platform.
+**SAATHI (साथी)** resolves both challenges in a unified, trauma-informed superset platform:
 
-### Ethical & Public Health Safeguards:
-- **Decision-Support Only**: SAATHI is **not** an AI therapist or medical diagnostic tool. Human psychologists, trauma counsellors, and administrative authorities remain strictly responsible for assessment and intervention.
-- **No Standalone Audio Diagnosis**: The system never claims to diagnose PTSD, major depression, or suicide risk from voice alone. Prosodic signals (speech rate, pitch variance, pause ratio) serve strictly as supporting behavioral context.
-- **Trauma-Informed Questioning**: Short, supportive, non-blaming prompts with full "skip" and "prefer not to answer" options, avoiding repeated retraumatizing narrations.
-- **Deterministic Crisis Protocol**: Any acute self-harm or imminent physical peril triggers an immediate safety hold, bypassing repetitive questioning and surfacing national emergency pathways (Tele-MANAS **14416**, NHAA **14566**, Emergency Police **112**).
-
----
-
-## 2. The 9-Stage Central Technical Workflow
-
-$$\text{ASSESS} \longrightarrow \text{MONITOR} \longrightarrow \text{COMPARE} \longrightarrow \text{PREDICT} \longrightarrow \text{EXPLAIN} \longrightarrow \text{PRIORITIZE} \longrightarrow \text{INTERVENE} \longrightarrow \text{TRACK} \longrightarrow \text{REASSESS}$$
-
-1. **ASSESS**: Multimodal periodic interaction (Voice Assistant, Secure Text, or Phone IVRS keypad).
-2. **MONITOR**: Ongoing well-being index calculation across consecutive check-ins.
-3. **COMPARE**: Differential delta analysis against the victim's individual historical baseline.
-4. **PREDICT**: Early Escalation Watch flags accelerating distress velocity prior to acute crisis.
-5. **EXPLAIN**: Transparent causal attribution (**WHAT CHANGED?**, **WHY NOW?**, **WHAT WAS HEARD?**, **WHAT IS UNKNOWN?**, and **PROVENANCE GRAPH**).
-6. **PRIORITIZE**: Risk categorization (**LOW**, **MODERATE**, **HIGH**, **CRITICAL**) with 4h–48h SLA response timers.
-7. **INTERVENE**: Multi-agency support dispatch (Trauma Counselling, Witness Protection, DLSA Legal Aid, Welfare Compensation).
-8. **TRACK**: Closed-loop operational workflow: `NEW` $\rightarrow$ `ASSIGNED` $\rightarrow$ `ACKNOWLEDGED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED`.
-9. **REASSESS**: Scheduled post-support check-in measuring real-world well-being stabilization.
-
----
-
-## 3. Technology Stack
-
-- **Backend**: Python 3.11, FastAPI, SQLAlchemy, Pydantic v2, Python-Jose (JWT), SQLite (zero-dependency local) / PostgreSQL (production container).
-- **AI & NLP Engine**: Multilingual extraction (Hindi, Hinglish, English), regex semantic parsers, provider abstraction supporting local Ollama/Qwen, AI4Bharat (IndicConformer, IndicLID, IndicTrans2), and Cloud APIs.
-- **Voice Analytics**: Prosodic & acoustic feature extraction (speech rate wpm, pause ratio, response latency, pitch variance proxy, energy variance).
-- **Frontend**: React 18, TypeScript, Tailwind CSS, Lucide Icons, Recharts.
-- **Containerization**: Multi-stage Dockerfiles and `docker-compose.yml`.
+```
+                  ┌─────────────────────────────────────────────────────────────┐
+                  │          PS 26093: REAL-TIME FIRST-CONTACT TRIAGE           │
+                  └──────────────────────────────┬──────────────────────────────┘
+                                                 │
+      ┌──────────────────────────────────────────┴──────────────────────────────┐
+      │ Channels: NHAA (14566), Voice Portal, IVRS, Web Chat, Mobile App        │
+      │ Multimodal Inputs: Acoustic Prosody + Semantic Narrative + Disclosures  │
+      │ Sub-Second Evaluation: SVI Score (0–100) + 4 Dimension Sub-Scores       │
+      │ Deterministic Crisis Override: Immediate 112/14416/14566 Safety Lock    │
+      │ Explainability: 4-Quadrant Causal Tree (Heard / Changed / Why / Unknown)│
+      │ Immediate Response: Police Escort, Tele-MANAS PFA, DLSA Legal Aid (1h)  │
+      └──────────────────────────────────────────┬──────────────────────────────┘
+                                                 │ Day 0 Baseline Handoff
+                                                 ▼
+                  ┌─────────────────────────────────────────────────────────────┐
+                  │       PS 26094: DYNAMIC LONGITUDINAL MONITORING             │
+                  └──────────────────────────────┬──────────────────────────────┘
+                                                 │
+      ┌──────────────────────────────────────────┴──────────────────────────────┐
+      │ Continuous Check-ins (Day 1 → Day 14 → Day 30 → Day 90)                 │
+      │ Differential Delta Analysis vs Personal Baseline SVI                    │
+      │ Early Warning Score (EWS) & Distress Velocity Escalation Watch          │
+      │ Multi-Tier Dashboards: Counsellor Desk, District, State (UP), National  │
+      │ Closed-Loop Interventions & Institutional Resource Forecasting          │
+      └─────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## 4. Quick Start (Local Development)
+## 2. Problem Statement Coverage Matrix
+
+| Capability Area | PS 26093 (First Contact) | PS 26094 (Longitudinal) | Implementation in SAATHI |
+|---|:---:|:---:|---|
+| **Intake Channels** | Primary First-Contact | Multi-Session Monitoring | 8 Channels (`NHAA`, `PORTAL`, `IVRS`, `VOICE`, `CHATBOT`, `MOBILE_APP`, `COUNSELLOR_KIOSK`, `OFFLINE_SYNC`) |
+| **Acoustic Analytics** | Pitch, jitter, shimmer, pause ratio | Trajectory velocity shift | Behavioral indicators strictly framed as contextual, never standalone medical diagnoses |
+| **SVI Engine (0–100)** | Instant baseline score | Ongoing trend delta | Distress (30%), Safety (30%), Intimidation (25%), Vulnerability (15%) |
+| **Crisis Override** | Bypasses questioning | Escalates to tier-1 alert | Deterministic bypass on suicide or acute armed peril $\rightarrow$ 112/14416/14566 |
+| **Explainability** | 4-Quadrant Causal Tree | Provenance Graph + Timeline | Full audit trail: *What Was Heard?*, *What Changed?*, *Why Now?*, *What Is Unknown?* |
+| **Interventions** | 1h–4h SLA Emergency Triage | Closed-loop tracking | Multi-agency dispatch: Police Station, Tele-MANAS, DLSA Legal Aid, DMHP |
+| **Command Portals** | Counsellor Intake Desk | Multi-Tier Analytics | Filter by First-Contact queue vs Priority queue with live SLA timers |
+
+---
+
+## 3. Ethical & Public Health Safeguards
+
+1. **Contextual Decision Support Only**: SAATHI is an authorized decision-support tool. It **never** issues automated psychiatric or clinical diagnoses. Licensed human psychologists, counsellors, and magistrates retain sole intervention authority.
+2. **Contextual Behavioral Indicators**: Voice and acoustic cues (tremors, pauses, pitch variance) are processed strictly as contextual distress indicators to prioritize response queues, never as standalone clinical markers.
+3. **Trauma-Informed Interaction**: Questionnaires provide non-judgmental wording with full "Skip" and "Prefer not to answer" options to prevent retraumatization.
+4. **Zero-Retention Audio Privacy**: Audio streams are processed in memory and discarded immediately unless explicit, revocable complainant consent is granted.
+5. **Deterministic Crisis Override**: Detection of self-harm ideation or imminent lethal peril immediately halts non-critical questioning and connects callers to 112 (Police), 14416 (Tele-MANAS), and 14566 (NHAA).
+
+---
+
+## 4. Technology Stack
+
+- **Backend**: Python 3.11, FastAPI, SQLAlchemy ORM, Pydantic v2, Python-Jose (JWT), SQLite (zero-dependency development) / PostgreSQL (production).
+- **AI & NLP**: Multilingual semantic extraction (Hindi, Hinglish, English), local rule-based regex pipelines, and provider abstraction supporting Ollama/Qwen, AI4Bharat (IndicConformer, IndicLID, IndicTrans2), and HuggingFace Whisper.
+- **Voice Signal Extraction**: Acoustic prosody feature extractor (speech rate WPM, pause ratio, response latency, pitch variance proxy, energy variance).
+- **Frontend**: React 18, TypeScript (strict compilation), Tailwind CSS, Lucide Icons, Recharts.
+- **Testing**: Pytest (140+ unit and integration tests), Vite TypeScript production bundle check.
+
+---
+
+## 5. Quick Start (Local Development)
 
 ### Prerequisites:
 - Python 3.11+
@@ -56,25 +89,13 @@ cd backend
 pip install -r requirements.txt
 ```
 
-**Configure environment:**
-```powershell
-# Copy the example env file
-Copy-Item ..\.env.example .env
-
-# Edit .env and add your HuggingFace API key for real voice transcription:
-# HUGGINGFACE_API_KEY=hf_your_token_here
-# STT_PROVIDER=huggingface
-```
-
-> **Get a free HuggingFace API key:** https://huggingface.co/settings/tokens  
-> Select "Read" role, generate token, and paste into `backend/.env`
-
+**Run Backend API:**
 ```powershell
 $env:PYTHONPATH="."
 python -m uvicorn app.main:app --reload --port 8000
 ```
-*The database automatically creates tables and seeds 10 benchmark cases on first boot!*  
-*Swagger API Documentation: http://localhost:8000/docs*
+- Swagger API Docs: `http://localhost:8000/docs`
+- Redoc Documentation: `http://localhost:8000/redoc`
 
 ### 2. Frontend Setup:
 ```powershell
@@ -82,60 +103,31 @@ cd frontend
 npm install
 npm run dev
 ```
-*Frontend runs at: http://localhost:5173*
+- Live Web Application: `http://localhost:5173`
 
-### 3. Running Backend Tests:
+### 3. Run Test Suite:
 ```powershell
+# Backend Test Suite (140+ Tests Passing)
 $env:PYTHONPATH="backend"
 python -m pytest tests/ -v
+
+# Frontend Production Verification
+cd frontend
+npm run build
 ```
 
 ---
 
-## 5. Environment Configuration
+## 6. Live Evaluator Demo Scenarios (Demo Center)
 
-### Backend (`backend/.env`)
+Access the **SIH Evaluator Demo Center** via the portal navigation:
 
-| Variable | Purpose | Default |
-|----------|---------|---------|
-| `STT_PROVIDER` | Speech-to-text provider | `mock` |
-| `HUGGINGFACE_API_KEY` | Free HF token for real transcription | empty |
-| `HUGGINGFACE_STT_MODEL` | HF model to use | `openai/whisper-large-v3-turbo` |
-| `TTS_PROVIDER` | Text-to-speech provider | `browser` |
-| `AI_MOCK_MODE` | Use mock AI when `true` | `true` |
-| `DATABASE_URL` | Database connection | `sqlite:///./saathi.db` |
-| `INTEGRATION_MODE` | Government adapter mode | `demo` |
+### PS 26093 First-Contact Benchmarks:
+1. **Scenario A (Routine Portal Intake)**: Complainant reports feeling safe and supported. SVI: ~20.0 (Low). Scheduled counsellor follow-up.
+2. **Scenario B (High Distress Voice Intake)**: Acoustic tremors, sobbing tone, and insomnia reported via phone helpline. SVI: ~68.0 (High). Tele-MANAS PFA dispatched (1h SLA).
+3. **Scenario C (Witness Intimidation & Coercion)**: Accused affiliates visited residence demanding FIR withdrawal (*"Mujhe abhi bhi bahut darr lagta hai..."*). SVI: ~82.0 (Critical). Witness Protection and Police Escort dispatched.
+4. **Scenario D (Acute Crisis Safety Override)**: Explicit self-harm declaration. Diagnostic questioning bypasses immediately. Deterministic safety lock surfaces 112, 14416, and 14566 emergency dispatch.
 
-**For real voice transcription:**
-1. Get free token from https://huggingface.co/settings/tokens
-2. Set `STT_PROVIDER=huggingface`
-3. Set `HUGGINGFACE_API_KEY=hf_your_token_here`
-4. Restart backend
+### PS 26094 Longitudinal Trajectory Demo:
+- **14-Day Trajectory Escalation**: Follow `CASE-20481` (Sunita Devi) as social boycott triggers acute distress velocity spikes (+27.5 pts), Early Warning alerts, counsellor SLA tracking, and post-intervention stabilization.
 
-### Frontend (`frontend/.env`)
-
-| Variable | Purpose | Default |
-|----------|---------|---------|
-| `VITE_API_URL` | Backend API base URL | `http://localhost:8000/api` |
-| `VITE_USE_MOCK` | Use frontend mock data | `false` |
-
----
-
-## 6. Docker Deployment (One-Command Startup)
-
-```bash
-docker compose up --build
-```
-- Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:8000`
-
----
-
-## 7. Live SIH Demonstration (5-Minute Walkthrough)
-
-Open the **Judge Demo Center** (`/demo`) in the portal to run the curated scenarios:
-1. **Scenario 1**: Routine Check-in (Hindi audio $\rightarrow$ SVI 22.0 [LOW] • Stable).
-2. **Scenario 2 (Signature)**: Intimidation Escalation in `CASE-20481` (Utterance: *"Mujhe abhi bhi bahut darr lagta hai aur kal mujhe phir se threaten kiya gaya."* $\rightarrow$ SVI 78.5 [CRITICAL] $\rightarrow$ Escalating Watch $\rightarrow$ Priority RED Alert).
-3. **Counsellor Deep-Dive**: Inspect the 4 explainability pillars (**WHAT CHANGED?**, **WHY NOW?**, **WHAT WAS HEARD?**, **WHAT IS UNKNOWN?**) and the Provenance Graph.
-4. **Closed-Loop Resolution**: Acknowledge SLA, record counselling notes, run reassessment $\rightarrow$ Observe SVI drop to 48.0 (Stabilizing).
-5. **Authority Intelligence**: Review regional Support Demand Forecasting for institutional resource planning.

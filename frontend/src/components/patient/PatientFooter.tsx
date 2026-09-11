@@ -106,7 +106,7 @@ export const PatientFooter: React.FC<Props> = ({ setActiveTab, onOpenStaffPortal
         {/* Separated Staff Login Link at the bottom */}
         <div className="border-t border-teal-900/60 pt-6 flex flex-wrap items-center justify-between gap-4 text-[11px] text-teal-400">
           <p>
-            Smart India Hackathon Problem Statement 26094 • AI-Assisted National Support Prototype
+            SAATHI • AI-Assisted National Crisis & Mental Health Support Platform
           </p>
           
           <div className="flex items-center gap-4">

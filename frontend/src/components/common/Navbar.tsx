@@ -50,7 +50,7 @@ export const Navbar: React.FC<Props> = ({
           </span>
           <span className="hidden md:inline text-slate-600">|</span>
           <span className="hidden md:inline text-slate-300 font-mono text-[11px]">
-            SIH Problem Statement: 26094
+            National Crisis & Distress Support Platform
           </span>
         </div>
         <div className="flex items-center gap-4 text-xs">
@@ -91,7 +91,7 @@ export const Navbar: React.FC<Props> = ({
                     SAATHI (साथी)
                   </span>
                   <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-teal-50 text-teal-800 border border-teal-200 rounded">
-                    SIH 26094
+                    Official Portal
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 line-clamp-1 hidden sm:block">

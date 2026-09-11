@@ -170,7 +170,7 @@ export const StaffLoginPage: React.FC<Props> = ({ onLoginSuccess, onExitToPublic
 
       {/* Footer */}
       <div className="max-w-7xl mx-auto w-full text-center text-[11px] text-slate-500 py-2">
-        SAATHI Government Staff Portal • SIH 2024 Problem Statement 26094 • Closed-Loop Decision Platform
+        SAATHI Government Staff Portal • National Crisis Decision Support Platform
       </div>
 
     </div>

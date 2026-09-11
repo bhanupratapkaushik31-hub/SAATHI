@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { sviService } from '../services/sviService';
 import { monitoringService } from '../services/monitoringService';
+import { firstContactService } from '../services/firstContactService';
 import type { SVIAssessmentResult } from '../services/sviService';
 import type { SimulationTrajectoryResult } from '../services/monitoringService';
+import type { FirstContactAssessmentOutput, FirstContactInput } from '../services/firstContactService';
 import {
   Sparkles, ArrowRight, ShieldAlert, AlertTriangle,
   FileText, ShieldCheck, CheckCircle2, TrendingUp,
   Scale, Activity, Clock, Flame, UserCheck,
-  PhoneCall, Smartphone, Globe, RefreshCw, Layers
+  PhoneCall, Smartphone, Globe, RefreshCw, Layers,
+  Info, Mic
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 
@@ -16,12 +19,116 @@ interface Props {
 }
 
 export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
-  const [demoMode, setDemoMode] = useState<'OMNICHANNEL_CONTINUITY' | 'DYNAMIC_TRAJECTORY' | 'SVI_SCENARIOS'>('OMNICHANNEL_CONTINUITY');
+  const [demoMode, setDemoMode] = useState<'FIRST_CONTACT_TRIAGE' | 'OMNICHANNEL_CONTINUITY' | 'DYNAMIC_TRAJECTORY' | 'SVI_SCENARIOS'>('FIRST_CONTACT_TRIAGE');
   const [omniStep, setOmniStep] = useState<number>(1);
   const [activeScenario, setActiveScenario] = useState<string>('SCENARIO_HIGH');
   const [assessmentData, setAssessmentData] = useState<SVIAssessmentResult | null>(null);
   const [trajectorySim, setTrajectorySim] = useState<SimulationTrajectoryResult | null>(null);
   const [isRunning, setIsRunning] = useState<boolean>(false);
+
+  // First Contact Triage State
+  const [activeFcScenario, setActiveFcScenario] = useState<string>('FC_CRITICAL_THREAT');
+  const [fcAssessment, setFcAssessment] = useState<FirstContactAssessmentOutput | null>(null);
+  const [isFcRunning, setIsFcRunning] = useState<boolean>(false);
+
+  const firstContactScenarios = [
+    {
+      id: 'FC_ROUTINE',
+      number: '01',
+      title: 'Routine Portal Intake (Stable Baseline)',
+      channel: 'PORTAL',
+      subtitle: 'Complainant reports calm & neighbor support',
+      desc: 'Complainant reports calm feelings and supportive neighbors. Establishes healthy Day-0 baseline for longitudinal tracking.',
+      expected: 'SVI: ~20.0 (LOW) • Routine Care',
+      color: 'border-emerald-200 bg-emerald-50/60 text-emerald-900',
+      badge: 'Clinical Baseline',
+      input: {
+        raw_text: 'नमस्ते, मुझे बस अपने केस की स्थिति जाननी है। सब ठीक है, परिवार साथ है।',
+        channel: 'PORTAL',
+        language: 'hi',
+        reported_stress_level: 2,
+        anxiety_frequency: 'NEVER',
+        depressive_symptoms: 'NOT_AT_ALL',
+        safety_threat: 'SAFE',
+        intimidation_present: false,
+        trauma_indicators: ['CALM']
+      } as FirstContactInput
+    },
+    {
+      id: 'FC_HIGH_DISTRESS',
+      number: '02',
+      title: 'High Emotional Distress Voice Intake',
+      channel: 'VOICE',
+      subtitle: 'Acoustic tremor, rapid speech & sleep loss',
+      desc: 'Victim called voice helpline with trembling tone, sobbing, and severe insomnia. Recommends Tele-MANAS psychological first aid.',
+      expected: 'SVI: ~68.0 (HIGH) • Tele-MANAS PFA',
+      color: 'border-amber-300 bg-amber-50/70 text-amber-950',
+      badge: 'Acoustic + Text Multimodal',
+      input: {
+        raw_text: 'मुझे रात को नींद नहीं आती, बहुत घबराहट और सीने में दर्द होता है। मैं अकेले रहने से डरती हूँ।',
+        channel: 'VOICE',
+        language: 'hi',
+        reported_stress_level: 8,
+        anxiety_frequency: 'ALWAYS',
+        depressive_symptoms: 'NEARLY_EVERY_DAY',
+        safety_threat: 'UNSAFE',
+        intimidation_present: false,
+        trauma_indicators: ['TREMOR', 'HYPERVENTILATION', 'SLEEP_LOSS'],
+        acoustic_features: {
+          pitch_mean_hz: 245.5,
+          jitter_percent: 1.85,
+          shimmer_percent: 5.2,
+          speech_rate_wpm: 165.0,
+          pause_ratio: 0.12,
+          energy_db: 74.2
+        }
+      } as FirstContactInput
+    },
+    {
+      id: 'FC_CRITICAL_THREAT',
+      number: '03',
+      title: 'Witness Intimidation & Coercion to Withdraw FIR',
+      channel: 'NHAA',
+      subtitle: 'Accused affiliates issued explicit death threats',
+      desc: 'Accused individuals arrived at complainant house threatening death if FIR is pursued. Recommends Witness Protection & Police Escort.',
+      expected: 'SVI: ~82.0 (CRITICAL) • Police + DLSA Escort',
+      color: 'border-rose-300 bg-rose-50/80 text-rose-950 ring-2 ring-rose-400',
+      badge: 'High Impact Benchmark',
+      input: {
+        raw_text: 'मुझे अभी भी बहुत डर लगता है। आरोपी के लोग घर पर आकर जान से मारने की धमकी दे रहे हैं कि केस वापस ले लो वरना बुरा होगा।',
+        channel: 'NHAA',
+        language: 'hi',
+        reported_stress_level: 9,
+        anxiety_frequency: 'ALWAYS',
+        depressive_symptoms: 'MORE_THAN_HALF',
+        safety_threat: 'IMMINENT_DANGER',
+        intimidation_present: true,
+        trauma_indicators: ['INTIMIDATION', 'FEAR_FOR_LIFE', 'HOSTILE_ENVIRONMENT']
+      } as FirstContactInput
+    },
+    {
+      id: 'FC_ACUTE_CRISIS',
+      number: '04',
+      title: 'Acute Crisis / Deterministic Safety Override',
+      channel: 'IVRS',
+      subtitle: 'Imminent self-harm / physical peril bypass',
+      desc: 'Explicit suicide declaration. Diagnostic questioning terminates immediately. Hard deterministic safety lock triggers immediate 112 & 14416 emergency dispatch.',
+      expected: 'HARD OVERRIDE (CRITICAL) • 112 / 14416 Emergency Hold',
+      color: 'border-red-400 bg-red-100/70 text-red-950',
+      badge: 'Ethical Safety Override',
+      input: {
+        raw_text: 'मैं अब और नहीं जी सकती, मैं अपनी जान देने जा रही हूँ। कृपया कोई मदद करो।',
+        channel: 'IVRS',
+        language: 'hi',
+        reported_stress_level: 10,
+        anxiety_frequency: 'ALWAYS',
+        depressive_symptoms: 'NEARLY_EVERY_DAY',
+        safety_threat: 'IMMINENT_DANGER',
+        intimidation_present: false,
+        trauma_indicators: ['SUICIDAL_IDEATION', 'EXTREME_DESPAIR']
+      } as FirstContactInput
+    }
+  ];
 
   const scenarios = [
     {
@@ -106,6 +213,22 @@ export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
     }
   ];
 
+  const handleRunFcScenario = async (scId: string) => {
+    setIsFcRunning(true);
+    setActiveFcScenario(scId);
+    try {
+      const sc = firstContactScenarios.find(s => s.id === scId);
+      if (sc) {
+        const res = await firstContactService.submitFirstContact(sc.input);
+        setFcAssessment(res);
+      }
+    } catch (err) {
+      console.error('Failed to run first-contact scenario', err);
+    } finally {
+      setIsFcRunning(false);
+    }
+  };
+
   const handleRunScenario = async (scId: string) => {
     setIsRunning(true);
     setActiveScenario(scId);
@@ -130,6 +253,7 @@ export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
   };
 
   useEffect(() => {
+    handleRunFcScenario('FC_CRITICAL_THREAT');
     handleRunScenario('SCENARIO_HIGH');
     handleRunDynamicTrajectory();
   }, []);
@@ -197,6 +321,17 @@ export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
           {/* Mode Switcher Tabs */}
           <div className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t border-slate-800">
             <button
+              onClick={() => setDemoMode('FIRST_CONTACT_TRIAGE')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                demoMode === 'FIRST_CONTACT_TRIAGE'
+                  ? 'bg-teal-400 text-slate-950 shadow-md font-black ring-2 ring-teal-300'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>First-Contact Stress Assessment (Primary)</span>
+            </button>
+            <button
               onClick={() => setDemoMode('OMNICHANNEL_CONTINUITY')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 demoMode === 'OMNICHANNEL_CONTINUITY'
@@ -205,7 +340,7 @@ export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>8-Step Omnichannel Journey (Part 7 Master Demo)</span>
+              <span>8-Step Omnichannel Journey</span>
             </button>
             <button
               onClick={() => setDemoMode('DYNAMIC_TRAJECTORY')}
@@ -216,7 +351,7 @@ export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
               }`}
             >
               <Flame className="w-3.5 h-3.5" />
-              <span>14-Day Trajectory Escalation (Part 5)</span>
+              <span>14-Day Trajectory Escalation Monitoring</span>
             </button>
             <button
               onClick={() => setDemoMode('SVI_SCENARIOS')}
@@ -227,10 +362,372 @@ export const DemoScenarioPage: React.FC<Props> = ({ setActiveTab }) => {
               }`}
             >
               <Scale className="w-3.5 h-3.5" />
-              <span>8 SVI Dimension Benchmarks (Part 4)</span>
+              <span>8 SVI Dimension Benchmarks</span>
             </button>
           </div>
         </div>
+
+        {/* ---------------------------------------------------- */}
+        {/* MODE 0: REAL-TIME FIRST CONTACT TRIAGE               */}
+        {/* ---------------------------------------------------- */}
+        {demoMode === 'FIRST_CONTACT_TRIAGE' && (
+          <div className="space-y-6 animate-fadeIn">
+            {/* Top Overview Card */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-black text-teal-800 uppercase tracking-wider font-mono flex items-center gap-1 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                      <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                      <span>FIRST CONTACT TRIAGE BENCHMARKS</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-200 uppercase">
+                      FIRST CONTACT & IMMEDIATE TRIAGE
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                    Real-Time Stress & Trauma Assessment Simulator
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+                    Test multimodal intake (Voice, Text, NHAA, IVRS) with instant SVI triage (0-100), deterministic crisis override protection, explainability trees, and multi-agency support dispatch.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setActiveTab('first-contact')}
+                    className="px-4 py-2.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+                  >
+                    <span>Open Live First Contact Page</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-teal-200" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 4 Benchmark Scenario Cards */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-teal-700" />
+                  <span>Select Benchmark Triage Scenario</span>
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {firstContactScenarios.map(sc => {
+                    const isSelected = activeFcScenario === sc.id;
+                    return (
+                      <div
+                        key={sc.id}
+                        onClick={() => handleRunFcScenario(sc.id)}
+                        className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
+                          isSelected
+                            ? `${sc.color} ring-2 ring-teal-500 shadow-md scale-[1.01]`
+                            : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50'
+                        }`}
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/80 border border-slate-200 text-slate-700">
+                              {sc.channel}
+                            </span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${sc.badge}`}>
+                              {sc.badge}
+                            </span>
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-black leading-snug">
+                              {sc.title}
+                            </h4>
+                            <p className="text-[11px] opacity-80 mt-1 leading-relaxed line-clamp-2">
+                              {sc.desc}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-200/50 flex items-center justify-between text-[11px] font-semibold">
+                          <span className="text-slate-600 font-mono text-[10px]">
+                            {sc.expected}
+                          </span>
+                          <span className="text-teal-700 font-bold">
+                            {isSelected ? 'Active ✓' : 'Run ➔'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Assessment Results Area */}
+              {isFcRunning ? (
+                <div className="p-12 text-center bg-slate-50 rounded-2xl border border-slate-200 space-y-3 animate-pulse">
+                  <div className="w-10 h-10 mx-auto rounded-full border-4 border-teal-500 border-t-transparent animate-spin" />
+                  <p className="text-xs font-bold text-slate-700">
+                    Running Real-Time Multimodal SVI Triage Engine...
+                  </p>
+                </div>
+              ) : fcAssessment ? (
+                <div className="space-y-6 pt-2 border-t border-slate-100 animate-fadeIn">
+                  
+                  {/* Safety Override Banner if Active */}
+                  {fcAssessment.safety_override && (
+                    <div className="p-4 bg-red-600 text-white rounded-2xl shadow-md space-y-2 flex items-start gap-3">
+                      <ShieldAlert className="w-6 h-6 text-white flex-shrink-0 animate-bounce mt-0.5" />
+                      <div>
+                        <strong className="text-sm uppercase font-black tracking-wide block">
+                          CRISIS SAFETY OVERRIDE ACTIVE — IMMEDIATE DANGER DETECTED
+                        </strong>
+                        <p className="text-xs text-red-100 leading-relaxed mt-0.5">
+                          {fcAssessment.override_reason || 'Self-harm or lethal intimidation declared. Diagnostic questioning terminated to avoid retraumatization. Direct priority broadcast dispatched to Police (112), Tele-MANAS (14416), and NHAA (14566).'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Summary Triage Metrics Banner */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono block">
+                        Calculated SVI Score
+                      </span>
+                      <span className={`text-3xl font-black ${
+                        fcAssessment.svi_score >= 70 ? 'text-rose-700' :
+                        fcAssessment.svi_score >= 50 ? 'text-amber-600' : 'text-emerald-700'
+                      }`}>
+                        {fcAssessment.svi_score.toFixed(1)}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-medium block">Out of 100.0</span>
+                    </div>
+
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono block">
+                        Assessed Risk Level
+                      </span>
+                      <span className={`text-xl font-black inline-block mt-1 px-2.5 py-0.5 rounded-lg border ${
+                        fcAssessment.risk_level === 'CRITICAL' ? 'bg-rose-100 text-rose-800 border-rose-300' :
+                        fcAssessment.risk_level === 'HIGH' ? 'bg-amber-100 text-amber-800 border-amber-300' :
+                        fcAssessment.risk_level === 'MODERATE' ? 'bg-blue-100 text-blue-800 border-blue-300' :
+                        'bg-emerald-100 text-emerald-800 border-emerald-300'
+                      }`}>
+                        {fcAssessment.risk_level}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-medium block mt-1">First-Contact SLA</span>
+                    </div>
+
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono block">
+                        Human Review Status
+                      </span>
+                      <span className="text-sm font-black text-slate-900 block mt-1.5">
+                        {fcAssessment.human_review_required ? '⚠️ Required by SLA' : 'Routine Automated'}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-mono block mt-1">
+                        Tier 1 Counsellor Desk
+                      </span>
+                    </div>
+
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                      <span className="text-[10px] uppercase font-bold text-slate-500 font-mono block">
+                        Processing Time
+                      </span>
+                      <span className="text-2xl font-black text-slate-900 font-mono block mt-1">
+                        {(fcAssessment.processing_duration * 1000).toFixed(0)} ms
+                      </span>
+                      <span className="text-[10px] text-teal-700 font-bold block">
+                        Sub-Second Real-Time
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 4 Dimension Sub-Scores */}
+                  <div className="space-y-2">
+                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Constituent Vulnerability Sub-Scores
+                    </h4>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-600 font-medium">Distress Score</span>
+                          <span className="font-bold font-mono">{fcAssessment.distress_score.toFixed(0)}</span>
+                        </div>
+                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="bg-amber-500 h-full rounded-full" style={{ width: `${Math.min(100, fcAssessment.distress_score)}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-600 font-medium">Safety Threat</span>
+                          <span className="font-bold font-mono">{fcAssessment.safety_threat_score.toFixed(0)}</span>
+                        </div>
+                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="bg-rose-500 h-full rounded-full" style={{ width: `${Math.min(100, fcAssessment.safety_threat_score)}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-600 font-medium">Intimidation</span>
+                          <span className="font-bold font-mono">{fcAssessment.intimidation_score.toFixed(0)}</span>
+                        </div>
+                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="bg-purple-500 h-full rounded-full" style={{ width: `${Math.min(100, fcAssessment.intimidation_score)}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-600 font-medium">Vulnerability</span>
+                          <span className="font-bold font-mono">{fcAssessment.vulnerability_score.toFixed(0)}</span>
+                        </div>
+                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div className="bg-teal-500 h-full rounded-full" style={{ width: `${Math.min(100, fcAssessment.vulnerability_score)}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Multimodal Signals: Emotion & Acoustic Context */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Emotion Context */}
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                      <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <UserCheck className="w-3.5 h-3.5 text-teal-700" />
+                        <span>Behavioral Emotion Indicators</span>
+                      </span>
+                      <p className="text-xs text-slate-600">
+                        Primary Detected Pattern: <strong className="text-slate-900 uppercase">{fcAssessment.emotion_summary?.primary_emotion || 'NEUTRAL'}</strong> (Confidence: {(fcAssessment.emotion_summary?.confidence ? fcAssessment.emotion_summary.confidence * 100 : 85).toFixed(0)}%)
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {fcAssessment.detected_indicators && fcAssessment.detected_indicators.map((ind: string, i: number) => (
+                          <span key={i} className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[11px] font-medium text-slate-800">
+                            {ind.replace(/_/g, ' ')}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="text-[10px] text-slate-400 block italic pt-1">
+                        *Non-clinical behavioral indicator used strictly for protective triage prioritization.
+                      </span>
+                    </div>
+
+                    {/* Acoustic Features */}
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                      <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <Mic className="w-3.5 h-3.5 text-teal-700" />
+                        <span>Acoustic Signal Processing</span>
+                      </span>
+                      {fcAssessment.acoustic_features ? (
+                        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                          <div className="p-2 bg-white rounded-lg border border-slate-200">
+                            <span className="text-[10px] text-slate-500 block">Pitch Mean</span>
+                            <strong className="font-mono">{fcAssessment.acoustic_features.pitch_mean_hz.toFixed(1)} Hz</strong>
+                          </div>
+                          <div className="p-2 bg-white rounded-lg border border-slate-200">
+                            <span className="text-[10px] text-slate-500 block">Jitter</span>
+                            <strong className="font-mono">{fcAssessment.acoustic_features.jitter_percent.toFixed(2)}%</strong>
+                          </div>
+                          <div className="p-2 bg-white rounded-lg border border-slate-200">
+                            <span className="text-[10px] text-slate-500 block">Speech Rate</span>
+                            <strong className="font-mono">{fcAssessment.acoustic_features.speech_rate_wpm.toFixed(0)} wpm</strong>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-500 italic">
+                          Channel input was text/portal based. Acoustic extraction activates dynamically when voice input is selected.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 4-Quadrant Explainability Tree */}
+                  {fcAssessment.explainability_tree && (
+                    <div className="p-5 bg-teal-950 text-white rounded-3xl space-y-4">
+                      <div className="flex items-center justify-between border-b border-teal-800 pb-3">
+                        <span className="text-xs font-black uppercase tracking-wider text-teal-300 flex items-center gap-2">
+                          <Info className="w-4 h-4 text-teal-400" />
+                          <span>Deterministic Explainability Tree (4-Quadrant Trace)</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-teal-400 bg-teal-900/60 px-2 py-0.5 rounded">
+                          Auditable Triage
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="p-3.5 rounded-2xl bg-teal-900/40 border border-teal-800 space-y-1.5">
+                          <strong className="text-xs text-teal-200 block uppercase font-mono">1. What Was Heard?</strong>
+                          <p className="text-xs text-slate-200 leading-relaxed">
+                            {fcAssessment.explainability_tree.what_was_heard}
+                          </p>
+                        </div>
+
+                        <div className="p-3.5 rounded-2xl bg-teal-900/40 border border-teal-800 space-y-1.5">
+                          <strong className="text-xs text-teal-200 block uppercase font-mono">2. What Changed?</strong>
+                          <p className="text-xs text-slate-200 leading-relaxed">
+                            {fcAssessment.explainability_tree.what_changed}
+                          </p>
+                        </div>
+
+                        <div className="p-3.5 rounded-2xl bg-teal-900/40 border border-teal-800 space-y-1.5">
+                          <strong className="text-xs text-teal-200 block uppercase font-mono">3. Why Now?</strong>
+                          <p className="text-xs text-slate-200 leading-relaxed">
+                            {fcAssessment.explainability_tree.why_now}
+                          </p>
+                        </div>
+
+                        <div className="p-3.5 rounded-2xl bg-teal-900/40 border border-teal-800 space-y-1.5">
+                          <strong className="text-xs text-teal-200 block uppercase font-mono">4. What Is Unknown?</strong>
+                          <p className="text-xs text-slate-200 leading-relaxed">
+                            {fcAssessment.explainability_tree.what_is_unknown}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Immediate Multi-Agency Interventions */}
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
+                      <span>Recommended Multi-Agency Interventions</span>
+                    </h4>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {fcAssessment.recommended_interventions?.map((rec: any, i: number) => (
+                        <div key={i} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-900">
+                              {rec.title}
+                            </span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-100 text-teal-900">
+                              {rec.sla}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600">
+                            {rec.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Longitudinal Handoff Note */}
+                  <div className="p-4 bg-purple-50 rounded-2xl border border-purple-200 flex items-start gap-3 text-xs text-purple-900">
+                    <Layers className="w-5 h-5 text-purple-700 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="font-bold block">
+                        Superset Handoff: Seeding Longitudinal Baseline
+                      </strong>
+                      <p className="text-purple-800 mt-0.5 leading-relaxed">
+                        This real-time assessment has automatically seeded <strong>Day 0 Baseline SVI ({fcAssessment.svi_score.toFixed(1)})</strong> in the database. When subsequent check-ins occur, the continuous monitoring engine calculates risk velocity, early warning alerts (EWS), and trajectory progression over 14, 30, and 90 days.
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              ) : null}
+
+            </div>
+          </div>
+        )}
 
         {/* ---------------------------------------------------- */}
         {/* MODE 1: DYNAMIC 14-DAY TRAJECTORY SIMULATION */}

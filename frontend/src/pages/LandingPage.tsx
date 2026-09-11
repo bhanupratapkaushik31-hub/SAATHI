@@ -2,7 +2,7 @@ import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   Heart, PhoneCall, Shield, FileText,
-  Lock, Globe, Sparkles, UserCheck, ArrowRight, Eye
+  Lock, Globe, Sparkles, UserCheck, ArrowRight, Eye, User
 } from 'lucide-react';
 
 interface Props {
@@ -47,22 +47,39 @@ export const LandingPage: React.FC<Props> = ({
         {/* Main CTA Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           
-          {/* Primary CTA: GET SUPPORT */}
+          {/* Primary CTA: FIRST CONTACT ASSESSMENT */}
           <button
-            onClick={() => setActiveTab('support-home')}
-            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-base font-bold flex items-center justify-center gap-3 shadow-lg shadow-teal-700/25 hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer"
+            onClick={() => setActiveTab('first-contact')}
+            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-teal-700 to-emerald-700 hover:from-teal-800 hover:to-emerald-800 text-white text-base font-extrabold flex items-center justify-center gap-3 shadow-lg shadow-teal-700/25 hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer"
           >
             <Sparkles className="w-5 h-5 text-teal-200" />
-            <span>{t('btnGetSupport')}</span>
+            <span>Instant Stress & Trauma Check</span>
             <ArrowRight className="w-5 h-5 text-teal-200" />
           </button>
 
-          {/* Secondary CTA: CHECK MY CASE */}
+          {/* Citizen Login & Emergency Contact Registration */}
+          <button
+            onClick={() => setActiveTab('auth')}
+            className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-teal-900 hover:bg-slate-950 text-white border border-teal-700 text-base font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
+          >
+            <User className="w-5 h-5 text-teal-300" />
+            <span>Emergency Profile & Login</span>
+          </button>
+
+          {/* Secondary CTA: GET SUPPORT */}
+          <button
+            onClick={() => setActiveTab('support-home')}
+            className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-teal-50/80 text-teal-900 border border-teal-200 text-base font-bold flex items-center justify-center gap-2.5 shadow-xs transition-all cursor-pointer"
+          >
+            <span>{t('btnGetSupport')}</span>
+          </button>
+
+          {/* Tertiary CTA: CHECK MY CASE */}
           <button
             onClick={() => setActiveTab('case')}
-            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white hover:bg-teal-50/80 text-teal-900 border border-teal-200 text-base font-bold flex items-center justify-center gap-2.5 shadow-xs transition-all cursor-pointer"
+            className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-base font-bold flex items-center justify-center gap-2.5 shadow-xs transition-all cursor-pointer"
           >
-            <FileText className="w-5 h-5 text-teal-700" />
+            <FileText className="w-5 h-5 text-slate-500" />
             <span>{t('btnCheckCase')}</span>
           </button>
 

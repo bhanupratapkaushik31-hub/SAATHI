@@ -18,6 +18,10 @@ import { LanguageSelectorPage } from './pages/patient/LanguageSelectorPage';
 import { AccessibilityPage } from './pages/AccessibilityPage';
 import { PrivacyCenterPage } from './pages/PrivacyCenterPage';
 import { ConsentPage } from './pages/ConsentPage';
+import { FirstContactPage } from './pages/FirstContactPage';
+import { DemoScenarioPage } from './pages/DemoScenarioPage';
+import { PatientAuthPage } from './pages/patient/PatientAuthPage';
+import { PatientAuthProvider } from './context/PatientAuthContext';
 import { DebugPanel } from './components/patient/DebugPanel';
 
 // Staff Portal Components & Pages
@@ -81,7 +85,8 @@ export const App: React.FC = () => {
   return (
     <AccessibilityProvider>
       <LanguageProvider>
-        <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
+        <PatientAuthProvider>
+          <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans w-full max-w-full overflow-x-hidden">
           
           {/* Global Sticky Accessibility Toolbar */}
           <AccessibilityToolbar />
@@ -156,6 +161,24 @@ export const App: React.FC = () => {
                   <PrivacyCenterPage setActiveTab={setPatientTab} />
                 )}
 
+                {patientTab === 'first-contact' && (
+                  <FirstContactPage
+                    setActiveTab={setPatientTab}
+                    onOpenEmergency={() => setIsEmergencyOpen(true)}
+                  />
+                )}
+
+                {patientTab === 'demo' && (
+                  <DemoScenarioPage setActiveTab={setPatientTab} />
+                )}
+
+                {patientTab === 'auth' && (
+                  <PatientAuthPage
+                    setActiveTab={setPatientTab}
+                    onOpenEmergency={() => setIsEmergencyOpen(true)}
+                  />
+                )}
+
                 {patientTab === 'consent' && (
                   <ConsentPage
                     setActiveTab={setPatientTab}
@@ -222,6 +245,7 @@ export const App: React.FC = () => {
                   )}
                   {staffSubTab === 'reports' && <ReportsPage />}
                   {staffSubTab === 'admin' && <AdminAuditPage />}
+                  {staffSubTab === 'demo' && <DemoScenarioPage setActiveTab={setStaffSubTab} />}
                 </AuthorityLayout>
               )}
             </main>
@@ -243,6 +267,7 @@ export const App: React.FC = () => {
           <DebugPanel />
 
         </div>
+        </PatientAuthProvider>
       </LanguageProvider>
     </AccessibilityProvider>
   );

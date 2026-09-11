@@ -918,12 +918,12 @@ class LocalRuleLLMProvider(LLMProvider):
             r"\b(marne\s*aaye|darwaze\s*par|ab\s*maar\s*denge|chaku|bandook|hathiyar)\b"
         ])
         intimidation = any(re.search(p, full_text) for p in [
-            r"\b(threat|threaten|threatened|warning|harm|retaliation|scared\s*to\s*report)\b",
+            r"\b(threat|threats|threaten|threatening|threatened|warning|harm|retaliation|scared\s*to\s*report)\b",
             r"\b(dhamki|dhamkaya|marne\s*ki\s*dhamki|pressuring|coercion|dabaav)\b"
         ])
         social_isolation = any(re.search(p, full_text) for p in [
-            r"\b(alone|no\s*one|isolated|shunned|boycotted|nobody\s*helps)\b",
-            r"\b(akela|koi\s*nahi|bahishkar|chhod\s*diya)\b"
+            r"\b(alone|no\s*one|isolated|shunned|boycotted|nobody\s*helps|helpless|cannot\s*do\s*anything)\b",
+            r"\b(akela|koi\s*nahi|bahishkar|chhod\s*diya|majboor)\b"
         ])
         sleep_disturbance = any(re.search(p, full_text) for p in [
             r"\b(sleep|sleeping|insomnia|nightmare|cannot\s*sleep)\b",
@@ -935,7 +935,9 @@ class LocalRuleLLMProvider(LLMProvider):
         ])
 
         # Dynamic numerical score estimations (0-100)
-        fear_score = 25
+        is_neutral_greeting = u in ["hello", "hi", "hey", "namaste", "namaskar", "pranam", "good morning", "good afternoon", "good evening"]
+        
+        fear_score = 5 if is_neutral_greeting else 20
         if fear_disclosed:
             fear_score += 45
         if intimidation:
@@ -944,7 +946,7 @@ class LocalRuleLLMProvider(LLMProvider):
             fear_score = 95
         fear_score = min(100, fear_score)
 
-        anxiety_score = 20
+        anxiety_score = 5 if is_neutral_greeting else 15
         if fear_disclosed or sleep_disturbance:
             anxiety_score += 35
         if intimidation:
@@ -953,9 +955,9 @@ class LocalRuleLLMProvider(LLMProvider):
             anxiety_score += 15
         anxiety_score = min(100, anxiety_score)
 
-        distress_score = int(min(100, 15 + fear_score * 0.35 + anxiety_score * 0.35 + (35 if suicidal_ideation or immediate_danger else 0)))
-        trauma_score = int(min(100, 20 + (45 if intimidation or immediate_danger else 0) + (25 if fear_disclosed else 0)))
-        depression_score = int(min(100, 15 + (45 if suicidal_ideation else 0) + (30 if social_isolation else 0) + (20 if sleep_disturbance else 0)))
+        distress_score = int(min(100, (5 if is_neutral_greeting else 15) + fear_score * 0.35 + anxiety_score * 0.35 + (35 if suicidal_ideation or immediate_danger else 0)))
+        trauma_score = int(min(100, (5 if is_neutral_greeting else 15) + (45 if intimidation or immediate_danger else 0) + (25 if fear_disclosed else 0)))
+        depression_score = int(min(100, 10 + (45 if suicidal_ideation else 0) + (30 if social_isolation else 0) + (20 if sleep_disturbance else 0)))
 
         # SVI calculation
         raw_svi = (
@@ -965,6 +967,8 @@ class LocalRuleLLMProvider(LLMProvider):
             trauma_score * 0.15 +
             (100 if suicidal_ideation or immediate_danger else (60 if intimidation else 0)) * 0.15
         )
+        if is_neutral_greeting:
+            raw_svi = min(raw_svi, 15.0)
         svi = int(min(100, max(0, round(raw_svi))))
 
         # Risk Level Mapping

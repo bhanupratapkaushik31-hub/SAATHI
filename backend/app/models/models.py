@@ -254,12 +254,39 @@ class AssessmentSession(Base):
     assessment_id = Column(String(64), unique=True, index=True, nullable=True)
     case_id = Column(Integer, ForeignKey("cases.id"), nullable=False)
     session_number = Column(Integer, default=1)
-    channel = Column(String(20), default="VOICE")  # VOICE, WEB, IVRS, CHATBOT
+    channel = Column(String(20), default="VOICE")  # VOICE, WEB, IVRS, CHATBOT, NHAA, TEXT, MOBILE
     language = Column(String(20), default="hi")
     status = Column(String(30), default="COMPLETED")  # IN_PROGRESS, COMPLETED, ABORTED_SAFETY
+
+    # PS 26093 First-Contact & Assessment Types
+    assessment_type = Column(String(50), default="PERIODIC_CHECKIN")  # FIRST_CONTACT, PERIODIC_CHECKIN, POST_INTERVENTION, EMERGENCY_REASSESSMENT
+    assessment_channel = Column(String(30), default="PORTAL")  # NHAA, PORTAL, CHATBOT, MOBILE, IVRS, VOICE, TEXT, COUNSELLOR
+    assessment_timestamp = Column(DateTime, default=datetime.datetime.utcnow)
+    consent_status = Column(String(20), default="GRANTED")
+
+    # Real-Time SVI & Domain Scores
+    svi_score = Column(Float, nullable=True)
+    risk_level = Column(String(20), nullable=True)  # LOW, MODERATE, HIGH, CRITICAL
+    distress_score = Column(Float, default=0.0)
+    safety_threat_score = Column(Float, default=0.0)
+    intimidation_score = Column(Float, default=0.0)
+    vulnerability_score = Column(Float, default=0.0)
+
+    # Multimodal Intelligence Payloads
+    emotion_summary = Column(JSON, nullable=True)
+    acoustic_features = Column(JSON, nullable=True)
+    detected_indicators = Column(JSON, nullable=True)
+    recommended_interventions = Column(JSON, nullable=True)
     indicators_json = Column(JSON, nullable=True)
     scores_json = Column(JSON, nullable=True)
+
+    # Governance, Safety Overrides & Timers
     requires_human_review = Column(Boolean, default=False)
+    human_review_status = Column(String(30), default="PENDING")  # PENDING, ACKNOWLEDGED, REVIEWED
+    processing_duration = Column(Float, default=0.0)
+    safety_override = Column(Boolean, default=False)
+    override_reason = Column(String(255), nullable=True)
+
     started_at = Column(DateTime, default=datetime.datetime.utcnow)
     completed_at = Column(DateTime, default=datetime.datetime.utcnow)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)

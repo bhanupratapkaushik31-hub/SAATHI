@@ -1220,4 +1220,77 @@ class ProviderConfigIn(BaseModel):
     status: str = "AVAILABLE"
 
 
+# ====================================================
+# 17. PS 26093 First-Contact & Real-Time Triage Schemas
+# ====================================================
+class FirstContactInput(BaseModel):
+    case_id: Optional[int] = None
+    channel: str = "PORTAL"  # NHAA, PORTAL, CHATBOT, MOBILE, IVRS, VOICE, TEXT, COUNSELLOR
+    language: str = "hi"
+    text_narrative: Optional[str] = None
+    answers: Optional[List[Dict[str, Any]]] = []
+    consent_voice_analysis: bool = True
+    consent_do_not_retain_audio: bool = False
+    consent_decision_support: bool = True
+    session_id: Optional[str] = None
+
+
+class FirstContactOutput(BaseModel):
+    assessment_id: str
+    case_id: int
+    case_number: str
+    assessment_type: str = "FIRST_CONTACT"
+    channel: str
+    language: str
+    svi_score: float
+    risk_level: str  # LOW, MODERATE, HIGH, CRITICAL
+    distress_score: float
+    safety_threat_score: float
+    intimidation_score: float
+    vulnerability_score: float
+    voice_context_score: float
+    emotion_summary: Dict[str, Any]
+    acoustic_features: Optional[Dict[str, Any]] = None
+    detected_indicators: List[str]
+    contextual_observations: List[str]
+    what_was_heard: str
+    what_changed: str
+    why_now: str
+    what_is_unknown: List[str]
+    recommended_interventions: List[Dict[str, Any]]
+    safety_override: bool = False
+    override_reason: Optional[str] = None
+    emergency_pathway: Optional[Dict[str, Any]] = None
+    human_review_required: bool = False
+    human_review_status: str = "PENDING"
+    processing_duration: float
+    assessment_timestamp: datetime.datetime
+    sla_hours: int = 24
+
+
+class DispatchInterventionInput(BaseModel):
+    assessment_id: str
+    support_type: str = "TRAUMA_COUNSELLING"
+    priority: str = "HIGH"
+    notes: Optional[str] = None
+    assigned_to: Optional[str] = None
+
+
+class FirstContactQueueItem(BaseModel):
+    assessment_id: str
+    case_id: int
+    case_number: str
+    channel: str
+    language: str
+    svi_score: float
+    risk_level: str
+    safety_override: bool
+    detected_indicators: List[str]
+    recommended_interventions: List[str]
+    sla_countdown_minutes: int
+    human_review_status: str
+    created_at: datetime.datetime
+
+
+
 

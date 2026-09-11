@@ -3,7 +3,7 @@ import { useAccessibility } from '../../context/AccessibilityContext';
 import {
   Volume2, VolumeX, Eye, Sparkles, RotateCcw,
   ChevronDown, ChevronUp, Accessibility,
-  Type, MoveHorizontal, Mic
+  Type, MoveHorizontal, Mic, X
 } from 'lucide-react';
 
 export const AccessibilityToolbar: React.FC = () => {
@@ -29,6 +29,19 @@ export const AccessibilityToolbar: React.FC = () => {
   } = useAccessibility();
 
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [isDismissed, setIsDismissed] = useState<boolean>(() => {
+    return localStorage.getItem('saarthi_accessibility_dismissed') === 'true';
+  });
+
+  const handleDismiss = () => {
+    setIsDismissed(true);
+    localStorage.setItem('saarthi_accessibility_dismissed', 'true');
+  };
+
+  const handleRestore = () => {
+    setIsDismissed(false);
+    localStorage.setItem('saarthi_accessibility_dismissed', 'false');
+  };
 
   const handleReadCurrentPage = () => {
     if (isReadingAloud) {
@@ -41,10 +54,24 @@ export const AccessibilityToolbar: React.FC = () => {
     }
   };
 
+  if (isDismissed) {
+    return (
+      <button
+        onClick={handleRestore}
+        className="fixed bottom-4 left-4 z-50 bg-slate-900/90 hover:bg-slate-900 text-teal-300 border border-slate-700 shadow-xl px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all hover:scale-105 backdrop-blur-xs"
+        title="Show Accessibility Mode Toolbar (Font, Contrast, Audio)"
+        aria-label="Show Accessibility Mode"
+      >
+        <Accessibility className="w-3.5 h-3.5 text-teal-400" />
+        <span className="text-[11px]">Accessibility Mode</span>
+      </button>
+    );
+  }
+
   return (
     <aside
       aria-label="Accessibility Options and Tools"
-      className="bg-slate-900 text-white text-xs border-b border-slate-800 transition-all duration-200"
+      className="w-full max-w-full overflow-x-hidden bg-slate-900 text-white text-xs border-b border-slate-800 transition-all duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-1.5 gap-2 flex-wrap">
@@ -131,10 +158,20 @@ export const AccessibilityToolbar: React.FC = () => {
               onClick={() => setIsExpanded(!isExpanded)}
               aria-expanded={isExpanded}
               aria-label="Toggle more accessibility options"
-              className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+              className="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer"
               title="More accessibility tools"
             >
               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+
+            {/* Close / Dismiss Toolbar */}
+            <button
+              onClick={handleDismiss}
+              aria-label="Hide accessibility toolbar"
+              title="Hide Accessibility Toolbar"
+              className="p-1 rounded-md bg-slate-800 hover:bg-rose-900/60 hover:text-rose-200 text-slate-400 border border-slate-700 transition-colors cursor-pointer ml-1"
+            >
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

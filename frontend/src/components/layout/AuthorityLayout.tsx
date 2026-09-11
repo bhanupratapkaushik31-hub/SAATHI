@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Bell, FileText, Activity,
   HeartHandshake, Building, Landmark, Globe, Shield,
-  Search, Users, ArrowLeft, LogOut
+  Search, Users, ArrowLeft, LogOut, Sparkles
 } from 'lucide-react';
 import { NotificationBell } from '../common/NotificationBell';
 import type { UserSession } from '../common/DemoLoginModal';
@@ -28,6 +28,7 @@ export const AuthorityLayout: React.FC<AuthorityLayoutProps> = ({
 }) => {
   const navItems = [
     { id: 'overview', label: 'Counsellor Desk', icon: Users, badge: 'Active Triage' },
+    { id: 'demo', label: 'SIH Evaluator Demo Center', icon: Sparkles, count: undefined },
     { id: 'alerts', label: 'Live Priority Alerts', icon: Bell, count: 2 },
     { id: 'cases', label: 'Monitored Cases', icon: FileText },
     { id: 'timeline', label: 'Dynamic Distress Timeline', icon: Activity },
