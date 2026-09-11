@@ -59,8 +59,9 @@ def get_llm_provider() -> LLMProvider:
 def get_stt_provider() -> SpeechToTextProvider:
     global _stt_instance
     if _stt_instance is None:
-        mode = (settings.STT_PROVIDER or "mock").lower()
-        if mode == "huggingface":
+        mode = (getattr(settings, "STT_PROVIDER", "") or getattr(settings, "ASR_PROVIDER", "") or "mock").lower()
+        has_hf_key = bool(getattr(settings, "HUGGINGFACE_API_KEY", ""))
+        if mode == "huggingface" or (has_hf_key and mode not in ["mock", "whisper"]):
             _stt_instance = HuggingFaceSTTProvider()
         elif mode == "whisper":
             _stt_instance = WhisperSTTProvider()

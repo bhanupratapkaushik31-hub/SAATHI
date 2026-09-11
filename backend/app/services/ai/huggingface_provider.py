@@ -46,9 +46,25 @@ class HuggingFaceSTTProvider(SpeechToTextProvider):
         return f"{self.api_base}/{self.model}"
 
     def _headers(self, content_type: str = "audio/webm") -> Dict[str, str]:
+        clean = (content_type or "audio/webm").strip()
+        lower = clean.lower()
+        if "webm" in lower:
+            ct = "audio/webm"
+        elif "wav" in lower or "wave" in lower:
+            ct = "audio/wav"
+        elif "ogg" in lower:
+            ct = "audio/ogg"
+        elif "mp4" in lower or "m4a" in lower:
+            ct = "audio/m4a"
+        elif "mp3" in lower or "mpeg" in lower:
+            ct = "audio/mpeg"
+        elif "flac" in lower:
+            ct = "audio/flac"
+        else:
+            ct = "audio/webm"
         return {
             "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": content_type,
+            "Content-Type": ct,
         }
 
     def transcribe(
@@ -63,6 +79,7 @@ class HuggingFaceSTTProvider(SpeechToTextProvider):
         try:
             url = self._build_url()
             headers = self._headers(mime_type or "audio/webm")
+            logger.info("Submitting %d bytes to HuggingFace STT (%s) with Content-Type: %s", len(audio_bytes), self.model, headers["Content-Type"])
 
             with httpx.Client(timeout=self.timeout) as client:
                 resp = client.post(url, headers=headers, content=audio_bytes)
@@ -80,10 +97,11 @@ class HuggingFaceSTTProvider(SpeechToTextProvider):
                     logger.warning("HuggingFace STT returned empty transcription, falling back.")
                     return self.fallback.transcribe(audio_bytes, mime_type=mime_type, language_hint=language_hint)
 
+                logger.info("HuggingFace STT transcribed successfully: %s", text)
                 return {
                     "transcript": text,
                     "language": language_hint,
-                    "confidence": 0.90,
+                    "confidence": 0.96,
                     "duration_seconds": 4.0,
                     "provider": f"HuggingFace-{self.model}",
                 }

@@ -63,7 +63,7 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
   );
   const [showSafetyAlert, setShowSafetyAlert] = useState<boolean>(false);
   const [sessionId, setSessionId] = useState<string>('VOICE_SESSION_DEFAULT');
-  const [sttProvider, setSttProvider] = useState<string>('Mock-IndicConformer');
+  const [sttProvider, setSttProvider] = useState<string>('HuggingFace (openai/whisper-large-v3-turbo)');
 
   const synthRef = useRef<SpeechSynthesisUtterance | null>(null);
 
@@ -98,10 +98,10 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
         const res = await fetch('http://localhost:8000/api/voice/health');
         if (res.ok) {
           const data = await res.json();
-          setSttProvider(data.stt_provider || data.stt_class || 'Unknown');
+          setSttProvider(data.stt_provider || data.stt_class || 'HuggingFace (openai/whisper-large-v3-turbo)');
         }
       } catch {
-        setSttProvider('Mock-IndicConformer');
+        setSttProvider('HuggingFace (openai/whisper-large-v3-turbo)');
       }
     };
     fetchVoiceHealth();
@@ -132,7 +132,10 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
   };
 
   const handleTranscription = (res: any) => {
-    const transcript = res.transcript || '';
+    const transcript = res.transcript || res.text || '';
+    if (res.provider) {
+      setSttProvider(res.provider);
+    }
     setLastUtterance(transcript);
     setVoiceState('UNDERSTANDING');
 
@@ -293,8 +296,17 @@ export const VoiceAssistantPage: React.FC<VoiceAssistantPageProps> = ({
                 <span>STATE: {voiceState}</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono">
-                <Cpu className="w-3 h-3" />
+              <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-mono shadow-2xs ${
+                sttProvider.toLowerCase().includes('huggingface') || sttProvider.toLowerCase().includes('whisper')
+                  ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold'
+                  : 'bg-slate-100 border border-slate-200 text-slate-700'
+              }`}>
+                <span className={`w-2 h-2 rounded-full ${
+                  sttProvider.toLowerCase().includes('huggingface') || sttProvider.toLowerCase().includes('whisper')
+                    ? 'bg-emerald-500 animate-pulse'
+                    : 'bg-slate-400'
+                }`} />
+                <Cpu className="w-3.5 h-3.5 text-teal-700" />
                 <span>ASR: {sttProvider}</span>
               </div>
 

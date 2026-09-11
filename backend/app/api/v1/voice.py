@@ -62,9 +62,13 @@ def get_voice_health():
     """
     stt = get_stt_provider()
     tts = get_tts_provider()
+    is_hf = settings.STT_PROVIDER == "huggingface" or "HuggingFace" in stt.__class__.__name__
+    provider_name = f"HuggingFace ({settings.HUGGINGFACE_STT_MODEL})" if is_hf else settings.STT_PROVIDER
     return {
         "status": "OPERATIONAL",
-        "stt_provider": settings.STT_PROVIDER,
+        "stt_provider": provider_name,
+        "raw_stt_provider": settings.STT_PROVIDER,
+        "stt_model": settings.HUGGINGFACE_STT_MODEL if is_hf else None,
         "tts_provider": settings.TTS_PROVIDER,
         "demo_mode": settings.AI_MOCK_MODE,
         "supported_languages": stt.get_supported_languages(),

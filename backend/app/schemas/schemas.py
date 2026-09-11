@@ -289,6 +289,7 @@ class VoiceUploadResponse(BaseModel):
     emotion_analysis: Optional[Dict[str, Any]] = None
     ai_response: Optional[str] = None
     requires_human_review: bool = False
+    provider: Optional[str] = None
     message: str = "Audio uploaded and processed successfully."
 
 class VoiceSessionDetail(BaseModel):

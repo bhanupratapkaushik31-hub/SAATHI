@@ -343,8 +343,38 @@ from app.services.ai.factory import (
     get_language_provider as get_new_language_provider
 )
 
+class STTASRAdapter(ASRProvider):
+    """
+    Adapts unified SpeechToTextProvider (HuggingFaceSTTProvider, WhisperSTTProvider, etc.)
+    into the legacy ASRProvider interface.
+    """
+    def __init__(self, stt_provider=None):
+        self._stt = stt_provider
+
+    @property
+    def stt(self):
+        if self._stt is None:
+            self._stt = get_new_stt_provider()
+        return self._stt
+
+    def transcribe(
+        self,
+        audio_data: bytes = b"",
+        audio_bytes: bytes = b"",
+        language_hint: str = "hi",
+        **kwargs
+    ) -> Dict[str, Any]:
+        data = audio_bytes or audio_data or kwargs.get("audio", b"")
+        mime = kwargs.get("mime_type") or kwargs.get("content_type") or "audio/webm"
+        return self.stt.transcribe(audio_bytes=data, mime_type=mime, language_hint=language_hint)
+
+_asr_adapter_instance = None
+
 def get_asr_provider() -> ASRProvider:
-    return MockASRProvider()
+    global _asr_adapter_instance
+    if _asr_adapter_instance is None:
+        _asr_adapter_instance = STTASRAdapter(get_new_stt_provider())
+    return _asr_adapter_instance
 
 def get_tts_provider() -> TTSProvider:
     return MockTTSProvider()

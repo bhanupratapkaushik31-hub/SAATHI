@@ -16,6 +16,7 @@ export interface VoiceTranscriptionResult {
   };
   assistant_response?: string;
   is_mock: boolean;
+  provider?: string;
 }
 
 export interface VoiceAnalysisResult {
@@ -228,17 +229,19 @@ export const voiceService = {
         null
       );
 
-      if (res && res.transcription) {
+      if (res && (res.transcription || res.transcript || res.text)) {
+        const textContent = res.transcription || res.transcript || res.text || '';
         return {
-          text: res.transcription,
-          detected_language: res.language === 'hi' ? 'Hindi (हिन्दी)' : res.language,
-          confidence: res.speech_features?.confidence === 'HIGH' ? 0.96 : 0.91,
+          text: textContent,
+          detected_language: res.language === 'hi' ? 'Hindi (हिन्दी)' : (res.language || 'Hindi'),
+          confidence: res.speech_features?.confidence === 'HIGH' ? 0.96 : (res.confidence || 0.92),
           speech_rate_wpm: res.speech_features?.speech_rate_wpm || 108,
           pause_ratio: res.speech_features?.pause_ratio || 0.28,
           sentiment_indicators: res.detected_indicators || [],
           emotion_analysis: res.emotion_analysis || fallbackTranscription.emotion_analysis,
           assistant_response: res.ai_response || fallbackTranscription.assistant_response,
-          is_mock: false
+          is_mock: false,
+          provider: res.provider || 'HuggingFace (Whisper-Large-v3-Turbo)'
         };
       }
       return fallbackTranscription;

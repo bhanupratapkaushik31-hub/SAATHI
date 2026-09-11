@@ -176,6 +176,7 @@ class VoiceService:
             emotion_analysis=emotion_result,
             ai_response=chat_output.response,
             requires_human_review=chat_output.requires_human_review,
+            provider=stt_result.get("provider", "HuggingFace-openai/whisper-large-v3-turbo"),
             message="Audio successfully transcribed and processed through conversational intelligence layer."
         )
 

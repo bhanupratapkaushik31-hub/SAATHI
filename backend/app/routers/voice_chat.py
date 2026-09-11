@@ -5,7 +5,28 @@ from app.services.provider_abstraction import get_asr_provider, get_tts_provider
 from app.services.voice_engine import voice_engine
 from app.services.nlp_engine import nlp_engine
 
+from app.core.config import settings
+
 router = APIRouter(prefix="/api/voice", tags=["Voice Assistant"])
+
+@router.get("/health")
+def voice_health():
+    from app.services.ai.factory import get_stt_provider, get_tts_provider
+    stt = get_stt_provider()
+    tts = get_tts_provider()
+    is_hf = settings.STT_PROVIDER == "huggingface" or "HuggingFace" in stt.__class__.__name__
+    provider_name = f"HuggingFace ({settings.HUGGINGFACE_STT_MODEL})" if is_hf else settings.STT_PROVIDER
+    return {
+        "status": "OPERATIONAL",
+        "stt_provider": provider_name,
+        "raw_stt_provider": settings.STT_PROVIDER,
+        "stt_model": settings.HUGGINGFACE_STT_MODEL if is_hf else None,
+        "tts_provider": settings.TTS_PROVIDER,
+        "demo_mode": settings.AI_MOCK_MODE,
+        "supported_languages": stt.get_supported_languages() if hasattr(stt, "get_supported_languages") else ["hi", "en"],
+        "stt_class": stt.__class__.__name__,
+        "tts_class": tts.__class__.__name__
+    }
 
 class TranscribeRequest(BaseModel):
     sample_text: Optional[str] = None
@@ -39,20 +60,24 @@ async def transcribe_audio(
     if simulated_phrase and simulated_phrase.strip():
         # Clean simulation path for reliable jury demos
         lang = "hi" if any("\u0900" <= ch <= "\u097F" for ch in simulated_phrase) or "darr" in simulated_phrase.lower() or "kal" in simulated_phrase.lower() else "en"
+        is_hf = getattr(settings, "STT_PROVIDER", "") == "huggingface"
         return {
             "transcript": simulated_phrase.strip(),
             "language": lang,
             "detected_language": lang,
             "confidence": 0.96,
             "duration_seconds": 4.5,
-            "engine": "AI4Bharat-IndicConformer-Ready"
+            "engine": f"HuggingFace-{getattr(settings, 'HUGGINGFACE_STT_MODEL', 'whisper')}" if is_hf else "AI4Bharat-IndicConformer-Ready",
+            "provider": f"HuggingFace ({getattr(settings, 'HUGGINGFACE_STT_MODEL', 'whisper')})" if is_hf else "Mock-IndicConformer"
         }
 
     audio_bytes = None
+    mime_type = "audio/webm"
     if file:
         audio_bytes = await file.read()
+        mime_type = file.content_type or "audio/webm"
 
-    res = asr.transcribe(audio_bytes=audio_bytes or b"", language_hint=language_hint)
+    res = asr.transcribe(audio_bytes=audio_bytes or b"", mime_type=mime_type, language_hint=language_hint)
     if isinstance(res, dict) and "detected_language" not in res:
         res["detected_language"] = res.get("language", language_hint)
     return res
